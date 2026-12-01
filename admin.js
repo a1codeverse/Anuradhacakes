@@ -51,6 +51,16 @@
       const previous=getPreset(state.theme);
       if(previous) state.banners=[{theme:state.theme,title:state.title||previous[3],description:state.description||previous[4],image:state.bannerImage||previous[6],bannerImage:state.bannerImage||''}];
     }
+    // A fresh demo starts with three attractive slides so the homepage slider is visible immediately.
+    if(!state.slidesInitialized){
+      ['signature','birthday','seasonal'].forEach(id=>{
+        if(!state.banners.some(x=>x.theme===id)){
+          const p=getPreset(id);if(p)state.banners.push({theme:id,title:p[3],description:p[4],image:p[6]});
+        }
+      });
+      state.slidesInitialized=true;
+      saveDemo(state);
+    }
     let selected=state.selectedTheme || state.theme || state.banners[0]?.theme || 'signature';
     const ensureSlide=id=>{
       let slide=state.banners.find(x=>x.theme===id);
@@ -70,7 +80,7 @@
         <div class="demo-warning"><strong>Demo mode</strong><span>Changes save in this browser only. To publish changes for every visitor, connect the Supabase database first.</span></div>
         <section class="demo-section"><div class="demo-section-head"><div><p class="eyebrow">BRAND IDENTITY</p><h2>Website details</h2></div></div><div class="demo-brand-grid"><label>Website tagline<input id="demoTagline" value="${escape(state.tagline||'A celebration of flavours')}"></label><label>Announcement / offer<input id="demoOffer" value="${escape(state.offer||'')}" placeholder="Festive orders are now open"></label><button class="primary-btn" id="demoSaveBrand">Save details</button></div></section>
         <section class="demo-section"><div class="demo-section-head"><div><p class="eyebrow">HOMEPAGE EXPERIENCE</p><h2>Sliding banner studio</h2><p class="muted">Choose multiple occasion themes. The website will rotate through every selected slide automatically.</p></div><span class="demo-count">${state.banners.length} slide${state.banners.length===1?'':'s'} selected</span></div>
-          <div class="demo-theme-grid">${presetData.map(t=>`<button type="button" class="demo-theme-card ${state.banners.some(x=>x.theme===t[0])?'is-added':''} ${selected===t[0]?'is-selected':''}" data-demo-theme="${t[0]}"><span class="theme-swatch" style="background:${themes.find(x=>x[0]===t[0])?.[2]||'#f7e2e8'}"></span><b>${escape(t[1])}</b><small>${state.banners.some(x=>x.theme===t[0])?'Added to slider':'Add to slider'}</small></button>`).join('')}</div>
+          <div class="demo-theme-grid">${presetData.map(t=>`<button type="button" class="demo-theme-card ${state.banners.some(x=>x.theme===t[0])?'is-added':''} ${selected===t[0]?'is-selected':''}" data-demo-theme="${t[0]}"><img class="theme-thumb" src="${escape(t[6])}" alt="" loading="lazy"><b>${escape(t[1])}</b><small>${selected===t[0]?'FIRST SLIDE · SELECTED':state.banners.some(x=>x.theme===t[0])?'IN SLIDER':'ADD TO SLIDER'}</small></button>`).join('')}</div>
           <div class="demo-editor"><div class="demo-editor-head"><div><p class="eyebrow">EDIT SELECTED SLIDE</p><h3>${escape(p?.[1]||'Banner slide')}</h3></div><button id="demoRemoveSlide" class="ghost-btn">Remove slide</button></div>
             <div class="demo-editor-grid"><label>Banner heading<input id="demoTitle" value="${escape(current.title||p?.[3]||'')}"></label><label>Banner description<textarea id="demoDescription" rows="3">${escape(current.description||p?.[4]||'')}</textarea></label><label>Banner image<input id="demoBannerImage" type="file" accept="image/*"></label><div class="demo-image-preview"><img src="${escape(current.bannerImage||current.image||p?.[6]||'assets/pink-floral-cake.webp')}" alt="Selected banner preview"><span>Selected slide image</span></div></div>
             <button class="primary-btn" id="demoSaveSlide">Save this slide</button>
@@ -193,11 +203,7 @@
         if (preset) data.image_url = preset[6];
       }
 
-      // Only one banner is live at a time. All remaining themes stay saved as options.
-      if (isActive) {
-        const {error} = await db.from('banners').update({is_active:false}).eq('is_active', true);
-        checkError(error);
-      }
+      // Multiple active banners form the homepage carousel; each can be enabled or paused independently.
       await save('banners', data, id);
       resetForm($('#bannerForm'), $('#cancelBanner'));
     } catch (err) {
