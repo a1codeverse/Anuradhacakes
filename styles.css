@@ -65,3 +65,37 @@
 .hero-artwork:after{content:"";position:absolute;inset:4% 6%;pointer-events:none;border:1px solid rgba(194,151,85,.24);border-radius:42% 42% 4% 4%}
 @media(max-width:900px){.hero-artwork{width:min(47vw,430px);height:390px}}
 @media(max-width:650px){.hero-artwork{width:100%;height:320px;max-width:365px}.hero-theme-svg{max-height:320px}.occasion-art-caption{bottom:16px;padding:5px 12px}.occasion-art-caption b{font-size:7px}}
+
+
+/* Cleaner premium hero artwork: spacious, calm and occasion-led */
+.hero{background:linear-gradient(112deg,#fff9ef 0%,#fff0ed 56%,#f2dce0 100%)}
+.hero:before{width:650px;height:650px;right:-170px;top:-120px;border-color:rgba(157,105,65,.09)}
+.hero:after{width:500px;height:500px;right:-82px;top:-45px;border-color:rgba(157,105,65,.07)}
+.hero-product-wrap{height:490px}
+.hero-orbit{width:min(35vw,440px);height:min(35vw,440px);background:radial-gradient(circle at 50% 43%,#fffdf9 0%,#f6e4d9 72%,#ecd5d4 100%);box-shadow:0 24px 70px rgba(89,46,39,.09)}
+.hero-artwork{width:min(43vw,510px);height:auto;aspect-ratio:510/410;perspective:none}
+.occasion-poster.theme-poster{width:100%;height:100%;padding:0;background:transparent;border:0;box-shadow:0 24px 52px rgba(76,39,34,.14);border-radius:25px;overflow:hidden;transform:none}
+.theme-art-svg.hero-theme-svg{display:block;width:100%;height:100%;max-height:none;filter:none}
+.hero-artwork:hover .theme-art-svg.hero-theme-svg{transform:translateY(-2px);transition:transform .35s ease}
+.hero-artwork:after{display:none}
+.hero-sticker{display:none}
+.occasion-poster.custom-art-poster{width:90%;height:88%;border-radius:22px;overflow:hidden;box-shadow:0 24px 52px rgba(76,39,34,.16)}
+.poster-overlay{padding:22px 20px;background:linear-gradient(transparent,rgba(45,25,27,.66))}
+.poster-overlay span{font-size:8px;letter-spacing:.18em}
+.poster-overlay b{font-size:24px}
+@media(max-width:900px){
+  .hero-product-wrap{height:390px}
+  .hero-artwork{width:min(47vw,430px)}
+  .hero-orbit{width:min(42vw,360px);height:min(42vw,360px)}
+}
+@media(max-width:800px){
+  .hero-product-wrap{height:auto;min-height:310px;margin-top:4px}
+  .hero-artwork{width:min(100%,370px)}
+  .hero-orbit{width:290px;height:290px}
+}
+@media(max-width:520px){
+  .hero-product-wrap{min-height:275px}
+  .hero-artwork{width:min(100%,340px)}
+  .hero-orbit{width:260px;height:260px}
+  .occasion-poster.theme-poster{border-radius:18px}
+}
