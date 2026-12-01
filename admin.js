@@ -87,10 +87,11 @@
       state.evergreenBanners=CORE_IDS.map(id=>makeSlide(id,state.evergreenBanners.find(x=>x.theme===id)||legacyMap.get(id)||{}));
     }
     if(!state.specialBanner){
-      const chosen=legacy.find(x=>!CORE_IDS.includes(x.theme)&&x.theme===(state.selectedTheme||state.theme));
+      const chosen=legacy.find(x=>!CORE_IDS.includes(x.theme)&&x.theme===(state.selectedTheme||state.theme)&&!['graduation','getwell'].includes(x.theme));
       state.specialBanner=chosen?{...makeSlide(chosen.theme,chosen),enabled:true,startDate:'',endDate:''}:{theme:'newyear',enabled:false,startDate:'',endDate:''};
     }else{
-      state.specialBanner={...makeSlide(state.specialBanner.theme||'newyear',state.specialBanner),...state.specialBanner};
+      const chosenTheme=['graduation','getwell'].includes(state.specialBanner.theme)?'newyear':(state.specialBanner.theme||'newyear');
+      state.specialBanner={...makeSlide(chosenTheme,state.specialBanner),...state.specialBanner,theme:chosenTheme,enabled:['graduation','getwell'].includes(state.specialBanner.theme)?false:state.specialBanner.enabled};
     }
     state.bannerSystemVersion=1;
     saveDemo(state);
