@@ -45,7 +45,7 @@
   ];
   presets.push(...(window.BakeryThemeArt?.catalog || []));
 
-  const evergreenBannerIds = ['birthday','anniversary','customcake','cakes','signature'];
+  const evergreenBannerIds = ['anniversary','customcake','cakes','signature'];
 
 
   let products = [...defaultProducts];
@@ -194,7 +194,7 @@
           const preset=presets.find(item=>item.id===id);
           return row ? {...slideFromPreset(row.theme||id,{...row,label:row.label||preset.label,title:row.title||preset.title,description:row.description||preset.description,image:row.image_url||preset.image,button:row.button_text||preset.button,link:row.button_link||'#cakes'}),slotKey:id} : {...preset,slotKey:id};
         });
-        const eventRow=rows.find(row=>(row.banner_group==='special'||!evergreenBannerIds.includes(row.theme))&&row.is_active!==false);
+        const eventRow=rows.find(row=>(row.banner_group==='special'||(!evergreenBannerIds.includes(row.theme)&&row.theme!=='birthday'&&row.slot_key!=='birthday'))&&row.is_active!==false);
         specialBanner=eventRow ? {
           ...slideFromPreset(eventRow.theme,{...eventRow,label:eventRow.label||eventRow.title,image:eventRow.image_url||'',button:eventRow.button_text,link:eventRow.button_link}),
           enabled:true,startDate:eventRow.starts_on||'',endDate:eventRow.ends_on||''
