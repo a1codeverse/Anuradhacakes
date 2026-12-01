@@ -5,13 +5,13 @@ A responsive bakery storefront built around the supplied logo and cake photograp
 ## Included
 
 - Responsive public website for phones, tablets and desktop browsers.
-- Homepage slider with exactly five permanent rotating slides: Birthday, Anniversary, Custom Cake Studio, Cakes & Desserts, and Everyday Celebrations. A separate scheduled festival/special-occasion slide can appear first within its start/end dates. The theme library includes 59 distinct Indian-inspired festival and life-occasion designs, including Diwali, Holi, Raksha Bandhan, Eid and Eid al-Adha, Christmas, New Year, Makar Sankranti, Pongal, Lohri, Baisakhi, Vasant Panchami, Maha Shivratri, Ram Navami, Gudi Padwa, Ugadi, Bihu, Vishu, Akshaya Tritiya, Dhanteras, Bhai Dooj, Ganesh Chaturthi, Janmashtami, Navratri, Dussehra, Durga Puja, Onam, Karwa Chauth, Guru Purnima, Buddha Purnima, Independence Day, Republic Day, Chhath Puja, Bridal Shower, Housewarming, First Birthday, New Baby and Congratulations.
+- Homepage slider with four permanent rotating slides: Anniversary, Custom Cake Studio, Cakes & Desserts, and Everyday Celebrations. Birthday remains available as a special occasion theme. A separate scheduled festival/special-occasion slide can appear first within its start/end dates. The theme library includes 59 distinct Indian-inspired festival and life-occasion designs, including Diwali, Holi, Raksha Bandhan, Eid and Eid al-Adha, Christmas, New Year, Makar Sankranti, Pongal, Lohri, Baisakhi, Vasant Panchami, Maha Shivratri, Ram Navami, Gudi Padwa, Ugadi, Bihu, Vishu, Akshaya Tritiya, Dhanteras, Bhai Dooj, Ganesh Chaturthi, Janmashtami, Navratri, Dussehra, Durga Puja, Onam, Karwa Chauth, Guru Purnima, Buddha Purnima, Independence Day, Republic Day, Chhath Puja, Bridal Shower, Housewarming, First Birthday, New Baby and Congratulations.
 - Two main shopping areas: Cakes and Desserts & more. Cakes are presented as Celebration, Premium and Customise your cake.
 - Cake customiser with live illustrative preview: flavour, size, shape, tiers, finish, occasion, colour and message.
 - Customer order summary prefilled into WhatsApp. The cake preview can be downloaded as a PNG and attached by the customer in the WhatsApp chat.
 - Seasonal collection highlight and a blog corner.
 - Branch cards for Jabalpur and Indore.
-- Private owner studio at `admin.html` to manage products/photos, five permanent banner slides, one date-scheduled festival banner, seasonal collections, blog posts, tagline, branch addresses, offer message, contact email and WhatsApp number.
+- Private owner studio at `admin.html` to manage products/photos, four permanent banner slides, one date-scheduled festival banner, seasonal collections, blog posts, tagline, branch addresses, offer message, contact email and WhatsApp number.
 - Supabase schema with row-level security (RLS), owner allow-list and image storage policies.
 
 ## 1. Preview locally
