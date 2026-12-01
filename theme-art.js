@@ -57,32 +57,26 @@
   }
   function svg(id,cls){
     const key=PALETTES[id]?id:'signature',v=D[key]||D.signature,p=PALETTES[key];
-    const uid='bharat-bakery-'+String(key).replace(/[^a-z0-9-]/gi,'')+'-'+(++serial);
-    const petals=Array.from({length:16},(_,i)=>'<path transform="rotate('+(i*22.5)+' 255 207)" d="M255 67 C235 88 237 111 255 126 C273 111 275 88 255 67Z" fill="'+p[3]+'" fill-opacity=".13" stroke="'+p[2]+'" stroke-opacity=".22" stroke-width="1.6"/>').join('');
-    const toran=Array.from({length:13},(_,i)=>{
-      const x=94+i*27;
-      const y=72+Math.sin(i/12*Math.PI)*27;
-      return '<g transform="translate('+x+' '+y+')"><path d="M0 0 Q-10 13 -2 24 Q8 15 0 0Z" fill="#497d53" stroke="#356647" stroke-width="1"/><path d="M0 0 Q10 13 2 24 Q-8 15 0 0Z" fill="#6f9a60" stroke="#356647" stroke-width="1"/></g>';
+    const uid='anuradha-'+String(key).replace(/[^a-z0-9-]/gi,'')+'-'+(++serial);
+    const toran=Array.from({length:11},(_,i)=>{
+      const x=105+i*30,y=55+Math.sin(i/10*Math.PI)*13;
+      return '<g transform="translate('+x+' '+y+')"><path d="M0 0 Q-8 9 -1 17 Q7 10 0 0Z" fill="#527a52"/><path d="M0 0 Q8 9 1 17 Q-7 10 0 0Z" fill="#7d9a63"/><circle cy="2" r="3.2" fill="#e2a044"/></g>';
     }).join('');
-    const marigold=Array.from({length:9},(_,i)=>{
-      const x=115+i*35,y=66+Math.sin(i/8*Math.PI)*27;
-      return '<g transform="translate('+x+' '+y+')"><circle r="8" fill="#e59a37"/><circle r="4" fill="#f6cb65"/><path d="M0 -12 Q-8 -7 -5 0 Q-9 8 0 12 Q9 7 5 0 Q9 -8 0 -12Z" fill="#db7b2d" opacity=".8"/></g>';
-    }).join('');
-    const rangoli='<g transform="translate(255 207)"><circle r="147" fill="none" stroke="'+p[3]+'" stroke-opacity=".28" stroke-width="2" stroke-dasharray="2 9"/><circle r="132" fill="none" stroke="'+p[2]+'" stroke-opacity=".22" stroke-width="2"/><g>'+petals+'</g><circle r="97" fill="none" stroke="'+p[3]+'" stroke-opacity=".22" stroke-width="2" stroke-dasharray="3 7"/><circle r="82" fill="'+p[3]+'" fill-opacity=".07" stroke="'+p[3]+'" stroke-opacity=".3" stroke-width="1.5"/></g>';
-    const paisley='<g fill="none" stroke="'+p[3]+'" stroke-width="3" stroke-opacity=".85"><path d="M39 143 C14 110 42 76 70 92 C91 104 78 129 60 125 C47 122 50 107 60 105 M471 143 C496 110 468 76 440 92 C419 104 432 129 450 125 C463 122 460 107 450 105 M39 268 C14 301 42 335 70 319 C91 307 78 282 60 286 C47 289 50 304 60 306 M471 268 C496 301 468 335 440 319 C419 307 432 282 450 286 C463 289 460 304 450 306"/></g><g fill="'+p[3]+'" fill-opacity=".25"><circle cx="62" cy="155" r="3"/><circle cx="448" cy="155" r="3"/><circle cx="62" cy="256" r="3"/><circle cx="448" cy="256" r="3"/></g>';
-    const arch='<path d="M58 371 V199 C58 165 75 144 103 132 C118 88 162 72 202 91 C220 57 242 43 255 43 C268 43 290 57 308 91 C348 72 392 88 407 132 C435 144 452 165 452 199 V371" fill="none" stroke="'+p[3]+'" stroke-width="5" stroke-opacity=".85"/><path d="M74 371 V201 C74 171 92 154 119 145 C137 106 171 95 206 111 C224 80 242 68 255 68 C268 68 286 80 304 111 C339 95 373 106 391 145 C418 154 436 171 436 201 V371" fill="none" stroke="'+p[2]+'" stroke-width="2.5" stroke-opacity=".5"/>';
-    const textile='<pattern id="'+uid+'-dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.5" fill="'+p[2]+'" fill-opacity=".2"/><circle cx="17" cy="17" r="1.5" fill="'+p[3]+'" fill-opacity=".26"/><path d="M12 2 L14 5 L12 8 L10 5Z" fill="'+p[3]+'" fill-opacity=".16"/></pattern>';
-    return '<svg class="'+(cls||'theme-art-svg')+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 410" role="img" aria-label="'+safe(v[0])+' Indian-inspired occasion banner">'+
-      '<defs><linearGradient id="'+uid+'-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+p[0]+'"/><stop offset=".55" stop-color="'+p[1]+'"/><stop offset="1" stop-color="'+p[0]+'"/></linearGradient><radialGradient id="'+uid+'-glow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+textile+'</defs>'+
-      '<rect x="4" y="4" width="502" height="402" rx="28" fill="url(#'+uid+'-bg)"/><rect x="4" y="4" width="502" height="402" rx="28" fill="url(#'+uid+'-dots)" opacity=".6"/>'+
-      '<circle cx="255" cy="207" r="175" fill="url(#'+uid+'-glow)" opacity=".6"/>'+
-      '<rect x="13" y="13" width="484" height="384" rx="24" fill="none" stroke="'+p[3]+'" stroke-width="2.4"/><rect x="21" y="21" width="468" height="368" rx="19" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2"/>'+
-      arch+rangoli+
-      '<path d="M82 70 Q255 133 428 70" fill="none" stroke="'+p[2]+'" stroke-width="3" stroke-opacity=".7"/>'+toran+marigold+
-      paisley+
+    const mandala='<g transform="translate(255 207)" fill="none" stroke="'+p[3]+'" stroke-opacity=".14"><circle r="151" stroke-width="2" stroke-dasharray="2 10"/><circle r="133" stroke-width="1.5"/><circle r="111" stroke-width="1.5" stroke-dasharray="3 8"/><path d="M0 -151 V-125 M0 151 V125 M-151 0 H-125 M151 0 H125 M-107 -107 L-89 -89 M107 107 L89 89 M107 -107 L89 -89 M-107 107 L-89 89" stroke-width="2"/></g>';
+    const arch='<path d="M78 366 V194 C78 119 145 79 255 79 C365 79 432 119 432 194 V366" fill="none" stroke="'+p[3]+'" stroke-width="3" stroke-opacity=".22"/><path d="M94 366 V196 C94 137 155 96 255 96 C355 96 416 137 416 196 V366" fill="none" stroke="'+p[2]+'" stroke-width="1.6" stroke-opacity=".13"/>';
+    const pattern='<pattern id="'+uid+'-dots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.3" fill="'+p[2]+'" fill-opacity=".12"/><circle cx="19" cy="19" r="1.3" fill="'+p[3]+'" fill-opacity=".12"/></pattern>';
+    return '<svg class="'+(cls||'theme-art-svg')+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 410" role="img" aria-label="'+safe(v[0])+' Indian-inspired occasion artwork">'+
+      '<defs><linearGradient id="'+uid+'-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+p[0]+'"/><stop offset=".56" stop-color="'+p[1]+'"/><stop offset="1" stop-color="'+p[0]+'"/></linearGradient><radialGradient id="'+uid+'-glow"><stop offset="0" stop-color="#fff" stop-opacity=".88"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+pattern+'</defs>'+
+      '<rect x="5" y="5" width="500" height="400" rx="25" fill="url(#'+uid+'-bg)"/>'+
+      '<rect x="5" y="5" width="500" height="400" rx="25" fill="url(#'+uid+'-dots)"/>'+
+      '<rect x="13" y="13" width="484" height="384" rx="20" fill="none" stroke="#fff" stroke-opacity=".84" stroke-width="2"/>'+
+      '<rect x="20" y="20" width="470" height="370" rx="16" fill="none" stroke="'+p[3]+'" stroke-opacity=".34" stroke-width="1.5"/>'+
+      '<circle cx="255" cy="207" r="170" fill="url(#'+uid+'-glow)" opacity=".72"/>'+
+      mandala+arch+
+      '<path d="M82 51 Q255 113 428 51" fill="none" stroke="'+p[3]+'" stroke-opacity=".44" stroke-width="2"/>'+toran+
       '<g>'+v[5]+'</g>'+
-      '<path d="M28 42 H72 M28 42 V86 M482 42 H438 M482 42 V86 M28 368 H72 M28 368 V324 M482 368 H438 M482 368 V324" fill="none" stroke="'+p[3]+'" stroke-width="3" stroke-linecap="round"/>'+
-      '<g fill="'+p[3]+'"><path d="M255 24 L263 37 L278 41 L263 46 L255 59 L247 46 L232 41 L247 37Z"/><circle cx="255" cy="378" r="5"/><circle cx="43" cy="205" r="4"/><circle cx="467" cy="205" r="4"/></g>'+
+      '<path d="M34 43 H62 M34 43 V71 M476 43 H448 M476 43 V71 M34 367 H62 M34 367 V339 M476 367 H448 M476 367 V339" fill="none" stroke="'+p[3]+'" stroke-opacity=".66" stroke-width="2.2" stroke-linecap="round"/>'+
+      '<circle cx="255" cy="379" r="4" fill="'+p[3]+'" fill-opacity=".55"/>'+
       '</svg>';
   }
   window.BakeryThemeArt={list:Object.keys(D),get:get,svg:svg};
