@@ -43,12 +43,17 @@
     {id:'gifting',label:'Gifting',eyebrow:'WRAPPED UP WITH A LITTLE LOVE',title:'Send someone|a sweet surprise.',description:'Thoughtful cakes and dessert boxes for the people who matter.',button:'Explore gifting',image:'assets/celebration-hamper.webp',background:'linear-gradient(110deg,#fff6ef,#f4dfe1 55%,#e7d8d1)',accent:'#c98a71'},
     {id:'justbecause',label:'Just Because',eyebrow:'NO BIG REASON NEEDED',title:'Make an ordinary|day delicious.',description:'A little treat just because you can. That’s reason enough.',button:'Pick a sweet treat',image:'assets/brownies.webp',background:'linear-gradient(110deg,#fff8ec,#f1e3dc 55%,#ead5e5)',accent:'#bd887c'}
   ];
+  presets.push(...(window.BakeryThemeArt?.catalog || []));
+
+  const evergreenBannerIds = ['birthday','anniversary','customcake','cakes','signature'];
+
 
   let products = [...defaultProducts];
   let activeFilter = 'all';
   let slideIndex = 0;
-  const defaultBannerIds = ['signature','birthday','seasonal'];
-  let banners = defaultBannerIds.map(id => ({...presets.find(p => p.id === id)}));
+  let evergreenBanners = evergreenBannerIds.map(id => ({...presets.find(p => p.id === id)}));
+  let specialBanner = null;
+  let banners = [...evergreenBanners];
   let blogPosts = [];
   let seasonal = [{title:'Christmas',description:'Festive tables, thoughtful gifting and limited-edition flavours — our seasonal collection brings a little extra magic to every occasion.',image_url:'assets/floral-name-cake.webp',background:'linear-gradient(110deg,#f7eee2,#f3d7d9 55%,#e9c8c7)'},{title:'New Year'},{title:"Valentine's"},{title:'Diwali'},{title:'Just because'}];
   let selectedColour = '#f3a9bf';
@@ -56,6 +61,24 @@
   const configReady = Boolean(window.BAKERY_SUPABASE_URL && window.BAKERY_SUPABASE_ANON_KEY && window.supabase);
   if (configReady) supabase = window.supabase.createClient(window.BAKERY_SUPABASE_URL, window.BAKERY_SUPABASE_ANON_KEY);
 
+  function dateStamp(date=new Date()) {
+    return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+  }
+  function slideFromPreset(id,saved={}) {
+    const preset=presets.find(item=>item.id===id)||presets.find(item=>item.id==='signature');
+    return {...preset,...saved,id,theme:id,label:preset.label,image:saved.bannerImage||saved.image||preset.image,
+      button:saved.button||saved.button_text||preset.button,link:saved.link||saved.button_link||preset.link||'#cakes',
+      background:saved.background||preset.background};
+  }
+  function rebuildHomepageSlides() {
+    const today=dateStamp();
+    const event=specialBanner && specialBanner.enabled!==false &&
+      (!specialBanner.startDate || specialBanner.startDate<=today) &&
+      (!specialBanner.endDate || specialBanner.endDate>=today)
+      ? {...slideFromPreset(specialBanner.theme,specialBanner),isSpecial:true} : null;
+    banners=[...(event?[event]:[]),...evergreenBannerIds.map(id=>slideFromPreset(id,evergreenBanners.find(item=>item.theme===id)||{}))];
+    if(slideIndex>=banners.length) slideIndex=0;
+  }
   function renderProducts() {
     const filtered = activeFilter === 'all' ? products : products.filter(p => p.category === activeFilter);
     const grid = $('#productGrid'); if (!grid) return;
@@ -71,12 +94,12 @@
     }));
   }
   function renderBanners() {
-    if (!banners.length) banners = [{...presets[0]}];
+    if (!banners.length) rebuildHomepageSlides();
     slideIndex = Math.min(slideIndex, banners.length - 1);
     const b = banners[slideIndex];
     const hero=$('.hero');
-    if(hero){hero.classList.remove('slide-transition');void hero.offsetWidth;hero.classList.add('slide-transition');}
-    $('#heroEyebrow').textContent = b.eyebrow || 'BAKED WITH LOVE';
+    if(hero){hero.classList.toggle('is-special-slide',Boolean(b.isSpecial));hero.classList.remove('slide-transition');void hero.offsetWidth;hero.classList.add('slide-transition');}
+    $('#heroEyebrow').textContent = b.isSpecial ? `SPECIAL OCCASION · ${b.label||'FESTIVE EDITION'}` : (b.eyebrow || 'BAKED WITH LOVE');
     $('#heroTitle').innerHTML = (b.title || 'A little sweetness|goes a long way.').split('|').map((line, i) => i === 1 ? `<em>${escapeHtml(line)}</em>` : escapeHtml(line)).join('<br>');
     $('#heroDescription').textContent = b.description || '';
     $('#heroButton').textContent = b.button || 'Explore our cakes';
@@ -145,8 +168,19 @@
       if (b.data?.length) blogPosts = b.data.map(x => ({...x, image:x.image_url || x.image || ''}));
       if (s.data?.length) seasonal = s.data.map(x => ({...x, image_url:x.image_url || 'assets/floral-name-cake.webp'}));
       if (sl.data?.length) {
-        banners = sl.data.map(x => ({...x, label:x.label || x.title, eyebrow:x.eyebrow || 'BAKED WITH LOVE', title:x.title || x.headline, description:x.description, image:x.image_url || 'assets/pink-floral-cake.webp', background:x.background || 'linear-gradient(110deg,#fff6eb,#ffedf1 55%,#f5d9e2)', button:x.button_text || 'Explore our cakes', link:x.button_link || '#cakes'}));
-        slideIndex = 0; renderBanners(); resetSlideTimer();
+        const rows=sl.data;
+        const evergreenRows=rows.filter(row=>row.banner_group==='evergreen'||evergreenBannerIds.includes(row.slot_key)||evergreenBannerIds.includes(row.theme));
+        evergreenBanners=evergreenBannerIds.map((id,index)=>{
+          const row=evergreenRows.find(item=>item.slot_key===id||item.theme===id);
+          const preset=presets.find(item=>item.id===id);
+          return row ? slideFromPreset(id,{...row,label:row.label||preset.label,title:row.title||preset.title,description:row.description||preset.description,image:row.image_url||preset.image,button:row.button_text||preset.button,link:row.button_link||'#cakes'}) : {...preset};
+        });
+        const eventRow=rows.find(row=>(row.banner_group==='special'||!evergreenBannerIds.includes(row.theme))&&row.is_active!==false);
+        specialBanner=eventRow ? {
+          ...slideFromPreset(eventRow.theme,{...eventRow,label:eventRow.label||eventRow.title,image:eventRow.image_url||'',button:eventRow.button_text,link:eventRow.button_link}),
+          enabled:true,startDate:eventRow.starts_on||'',endDate:eventRow.ends_on||''
+        } : null;
+        slideIndex=0;rebuildHomepageSlides();renderBanners();resetSlideTimer();
       }
       if (settings.data) {
         const cfg = settings.data;
@@ -389,25 +423,19 @@
       const demo=JSON.parse(localStorage.getItem('anuradha_bakery_demo_v1')||'{}');
       if(demo.tagline){$('#brandTagline').textContent=demo.tagline;$('#footerTagline').textContent=demo.tagline;}
       if(demo.offer){$('#announcementText').textContent=demo.offer;}
-      const savedSlides=Array.isArray(demo.banners)?demo.banners.filter(slide=>slide&&slide.theme):[];
-      if(!savedSlides.length&&demo.theme){
-        savedSlides.push({theme:demo.theme,title:demo.title,description:demo.description,bannerImage:demo.bannerImage});
+      const legacy=Array.isArray(demo.banners)?demo.banners.filter(slide=>slide&&slide.theme):[];
+      if(!legacy.length&&demo.theme) legacy.push({theme:demo.theme,title:demo.title,description:demo.description,bannerImage:demo.bannerImage});
+      const legacyByTheme=new Map(legacy.map(slide=>[slide.theme,slide]));
+      evergreenBanners=evergreenBannerIds.map(id=>{
+        const saved=(demo.evergreenBanners||[]).find(slide=>slide.theme===id)||legacyByTheme.get(id)||{};
+        return slideFromPreset(id,saved);
+      });
+      specialBanner=demo.specialBanner ? {...demo.specialBanner} : null;
+      if(!specialBanner){
+        const chosen=legacy.find(slide=>!evergreenBannerIds.includes(slide.theme)&&slide.theme===(demo.selectedTheme||demo.theme));
+        if(chosen) specialBanner={...chosen,enabled:true,startDate:'',endDate:''};
       }
-      const slidesByTheme=new Map(savedSlides.map(slide=>[slide.theme,slide]));
-      // Upgrade older demo browsers to the three starter slides without removing owner-added slides.
-      defaultBannerIds.forEach(id=>{
-        if(!slidesByTheme.has(id)){
-          const preset=presets.find(item=>item.id===id);
-          if(preset) slidesByTheme.set(id,{theme:id,title:preset.title,description:preset.description});
-        }
-      });
-      const preferred=demo.selectedTheme||demo.theme||'signature';
-      const ordered=[...slidesByTheme.values()];
-      ordered.sort((a,b)=>Number(b.theme===preferred)-Number(a.theme===preferred));
-      banners=ordered.map(slide=>{
-        const p=presets.find(x=>x.id===slide.theme)||presets[0];
-        return {...p,title:slide.title||p.title,description:slide.description||p.description,image:slide.bannerImage||slide.image||p.image};
-      });
+      rebuildHomepageSlides();
       slideIndex=0;
     } catch(e) { console.warn('Demo preview could not be read',e); }
     $('#year').textContent=new Date().getFullYear();
