@@ -4,6 +4,29 @@
   const toast = (msg) => { const el=$('#adminToast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3200); };
   const escape = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const themes = [
+    ['signature','Signature / Everyday','#fff1f1'],
+    ['valentine','Valentine Week','#fbd3e2'],
+    ['christmas','Christmas','#e7d1cb'],
+    ['newyear','New Year','#e9d9df'],
+    ['diwali','Diwali','#f2d4a4'],
+    ['holi','Holi','#f8d5e7'],
+    ['rakhi','Raksha Bandhan','#f1d8dc'],
+    ['eid','Eid','#dfe9dd'],
+    ['birthday','Birthday','#f4d7e7'],
+    ['anniversary','Anniversary','#f1dadd'],
+    ['wedding','Wedding','#f4e5d9'],
+    ['baby','Baby Shower','#e1eef3'],
+    ['mothers','Mother’s Day','#f4d9e4'],
+    ['fathers','Father’s Day','#dedbd2'],
+    ['teachers','Teacher’s Day','#eee4ca'],
+    ['friendship','Friendship Day','#f2dfdf'],
+    ['babybirthday','Kids’ Birthday','#e6e5f4'],
+    ['corporate','Corporate & Events','#e0e1e8'],
+    ['thankyou','Thank You','#f5e2df'],
+    ['engagement','Engagement','#f2e0eb'],
+    ['seasonal','Seasonal Special','#eee7d3'],
+    ['gifting','Gifting','#f2e1d8'],
+    ['justbecause','Just Because','#f3e5dd']
   ];
   const presetData = [
     ['signature','Signature / Everyday','BAKED WITH LOVE · MADE FOR YOUR MOMENTS','A little sweetness|goes a long way.','Thoughtfully crafted cakes for the moments you’ll remember forever.','Explore our cakes','assets/pink-floral-cake.webp'],
