@@ -133,7 +133,7 @@
         supabase.from('products').select('*').eq('is_active',true).order('sort_order'),
         supabase.from('blog_posts').select('*').eq('is_published',true).order('created_at',{ascending:false}).limit(6),
         supabase.from('seasonal_collections').select('*').eq('is_active',true).order('sort_order'),
-        supabase.from('banners').select('*').eq('is_active',true).order('sort_order').limit(1),
+        supabase.from('banners').select('*').eq('is_active',true).order('sort_order'),
         supabase.from('site_settings').select('*').eq('id','main').maybeSingle()
       ]);
       if (p.data?.length) products = p.data.map(x => ({...x, image:x.image_url || x.image || ''}));
