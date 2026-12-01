@@ -24,18 +24,66 @@
     gifting:["Gifting","#fff1e8","#edcec1","#a65a48","#c99a60",'<rect x="139" y="183" width="232" height="150" rx="8" fill="#d78d79" stroke="#a65a48" stroke-width="6"/><rect x="119" y="158" width="272" height="50" rx="8" fill="#f4dfbd" stroke="#a65a48" stroke-width="6"/><path d="M255 158 V333 M119 183 H391" stroke="#fff4dc" stroke-width="20"/><path d="M255 157 C198 141 181 91 214 87 C240 84 255 121 255 157Z M255 157 C312 141 329 91 296 87 C270 84 255 121 255 157Z" fill="#c99a60" stroke="#a65a48" stroke-width="5"/><circle cx="255" cy="151" r="17" fill="#fff0d5" stroke="#a65a48" stroke-width="4"/>'],
     justbecause:["Just Because","#fff8e8","#e8dfc9","#9b7b4e","#d89c83",'<circle cx="255" cy="202" r="75" fill="#f2d58b" stroke="#9b7b4e" stroke-width="6"/><path d="M255 93 V65 M255 339 V311 M146 202 H118 M392 202 H364 M178 125 L158 105 M352 299 L332 279 M332 125 L352 105 M158 299 L178 279" stroke="#9b7b4e" stroke-width="7" stroke-linecap="round"/><path d="M218 211 Q255 168 292 211 Q255 255 218 211Z" fill="#fff7e2" stroke="#9b7b4e" stroke-width="4"/><circle cx="235" cy="203" r="6" fill="#9b7b4e"/><circle cx="275" cy="203" r="6" fill="#9b7b4e"/><path d="M232 227 Q255 244 278 227" fill="none" stroke="#9b7b4e" stroke-width="4" stroke-linecap="round"/>']
   };
+  const PALETTES = {
+    signature:['#fff7e9','#efd7ba','#842d45','#c89b58'],
+    valentine:['#fff0ef','#f0c4cc','#a83254','#d8a35d'],
+    christmas:['#edf3e8','#c5d6b5','#245a43','#c69a52'],
+    newyear:['#1a2742','#4c5272','#f0ce79','#e69bb0'],
+    diwali:['#fff0ce','#ecb85f','#a34724','#d99037'],
+    holi:['#fff1e4','#edc4d9','#9a3e83','#d76b4e'],
+    rakhi:['#fff2e0','#e9cfb6','#983e4b','#c69a4c'],
+    eid:['#eaf2e7','#c1d6c2','#2e6654','#c6a15b'],
+    birthday:['#fff0e7','#f0c2d2','#a44775','#d7a14c'],
+    anniversary:['#fff0eb','#e8c5c8','#943f5b','#cba36e'],
+    wedding:['#fff8ec','#ead9c2','#9d7550','#c68d9b'],
+    baby:['#eff7f6','#d4e8eb','#577f91','#d6ad79'],
+    mothers:['#fff0f0','#edcbd9','#a34770','#d5a06c'],
+    fathers:['#e9edf2','#c8d3df','#405b75','#bd945f'],
+    teachers:['#faf1df','#e8d6ad','#86623b','#b45b4a'],
+    friendship:['#fff2ed','#e8d9ed','#80578d','#d58c81'],
+    babybirthday:['#eff5ff','#f4dfeb','#526f9b','#dda451'],
+    corporate:['#edf0f2','#d1d9df','#4b6274','#b99a65'],
+    thankyou:['#fff2eb','#efd1c5','#9f5659','#d2a06b'],
+    engagement:['#fff1f5','#e7d1e5','#895982','#cfad6f'],
+    seasonal:['#f0f4e8','#e0d9b9','#607c67','#d09a62'],
+    gifting:['#fff1e7','#e9cbbd','#9d5142','#c99b61'],
+    justbecause:['#fff8e9','#eadfbd','#92713f','#d49377']
+  };
   let serial=0;
   function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-  function get(id){const v=D[id]||D.signature;return {id:id||'signature',name:v[0],bg1:v[1],bg2:v[2],accent:v[3],accent2:v[4]};}
+  function get(id){
+    const key=PALETTES[id]?id:'signature',v=D[key]||D.signature,p=PALETTES[key];
+    return {id:key,name:v[0],bg1:p[0],bg2:p[1],accent:p[2],accent2:p[3]};
+  }
   function svg(id,cls){
-    const v=D[id]||D.signature,uid='bakery-art-'+String(id||'signature').replace(/[^a-z0-9-]/gi,'')+'-'+(++serial);
-    return '<svg class="'+(cls||'theme-art-svg')+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 410" role="img" aria-label="'+safe(v[0])+' occasion artwork">'+
-      '<defs><linearGradient id="'+uid+'-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+v[1]+'"/><stop offset="1" stop-color="'+v[2]+'"/></linearGradient><radialGradient id="'+uid+'-light"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>'+
-      '<rect x="4" y="4" width="502" height="402" rx="28" fill="url(#'+uid+'-bg)"/><circle cx="255" cy="205" r="170" fill="url(#'+uid+'-light)" opacity=".48"/>'+
-      '<path d="M35 76 Q76 32 127 48 M382 360 Q433 382 474 332" fill="none" stroke="'+v[3]+'" stroke-opacity=".24" stroke-width="2"/>'+
-      '<g fill="'+v[4]+'" opacity=".65"><circle cx="72" cy="112" r="4"/><circle cx="442" cy="105" r="5"/><circle cx="83" cy="330" r="4"/><circle cx="424" cy="320" r="4"/><circle cx="255" cy="45" r="3"/></g>'+
-      '<g>'+v[5]+'</g><rect x="18" y="18" width="474" height="374" rx="22" fill="none" stroke="#fff" stroke-opacity=".78" stroke-width="2"/>'+
-      '<path d="M36 40 h30 M36 40 v30 M474 40 h-30 M474 40 v30 M36 370 h30 M36 370 v-30 M474 370 h-30 M474 370 v-30" fill="none" stroke="'+v[3]+'" stroke-opacity=".48" stroke-width="2"/></svg>';
+    const key=PALETTES[id]?id:'signature',v=D[key]||D.signature,p=PALETTES[key];
+    const uid='bharat-bakery-'+String(key).replace(/[^a-z0-9-]/gi,'')+'-'+(++serial);
+    const petals=Array.from({length:16},(_,i)=>'<path transform="rotate('+(i*22.5)+' 255 207)" d="M255 67 C235 88 237 111 255 126 C273 111 275 88 255 67Z" fill="'+p[3]+'" fill-opacity=".13" stroke="'+p[2]+'" stroke-opacity=".22" stroke-width="1.6"/>').join('');
+    const toran=Array.from({length:13},(_,i)=>{
+      const x=94+i*27;
+      const y=72+Math.sin(i/12*Math.PI)*27;
+      return '<g transform="translate('+x+' '+y+')"><path d="M0 0 Q-10 13 -2 24 Q8 15 0 0Z" fill="#497d53" stroke="#356647" stroke-width="1"/><path d="M0 0 Q10 13 2 24 Q-8 15 0 0Z" fill="#6f9a60" stroke="#356647" stroke-width="1"/></g>';
+    }).join('');
+    const marigold=Array.from({length:9},(_,i)=>{
+      const x=115+i*35,y=66+Math.sin(i/8*Math.PI)*27;
+      return '<g transform="translate('+x+' '+y+')"><circle r="8" fill="#e59a37"/><circle r="4" fill="#f6cb65"/><path d="M0 -12 Q-8 -7 -5 0 Q-9 8 0 12 Q9 7 5 0 Q9 -8 0 -12Z" fill="#db7b2d" opacity=".8"/></g>';
+    }).join('');
+    const rangoli='<g transform="translate(255 207)"><circle r="147" fill="none" stroke="'+p[3]+'" stroke-opacity=".28" stroke-width="2" stroke-dasharray="2 9"/><circle r="132" fill="none" stroke="'+p[2]+'" stroke-opacity=".22" stroke-width="2"/><g>'+petals+'</g><circle r="97" fill="none" stroke="'+p[3]+'" stroke-opacity=".22" stroke-width="2" stroke-dasharray="3 7"/><circle r="82" fill="'+p[3]+'" fill-opacity=".07" stroke="'+p[3]+'" stroke-opacity=".3" stroke-width="1.5"/></g>';
+    const paisley='<g fill="none" stroke="'+p[3]+'" stroke-width="3" stroke-opacity=".85"><path d="M39 143 C14 110 42 76 70 92 C91 104 78 129 60 125 C47 122 50 107 60 105 M471 143 C496 110 468 76 440 92 C419 104 432 129 450 125 C463 122 460 107 450 105 M39 268 C14 301 42 335 70 319 C91 307 78 282 60 286 C47 289 50 304 60 306 M471 268 C496 301 468 335 440 319 C419 307 432 282 450 286 C463 289 460 304 450 306"/></g><g fill="'+p[3]+'" fill-opacity=".25"><circle cx="62" cy="155" r="3"/><circle cx="448" cy="155" r="3"/><circle cx="62" cy="256" r="3"/><circle cx="448" cy="256" r="3"/></g>';
+    const arch='<path d="M58 371 V199 C58 165 75 144 103 132 C118 88 162 72 202 91 C220 57 242 43 255 43 C268 43 290 57 308 91 C348 72 392 88 407 132 C435 144 452 165 452 199 V371" fill="none" stroke="'+p[3]+'" stroke-width="5" stroke-opacity=".85"/><path d="M74 371 V201 C74 171 92 154 119 145 C137 106 171 95 206 111 C224 80 242 68 255 68 C268 68 286 80 304 111 C339 95 373 106 391 145 C418 154 436 171 436 201 V371" fill="none" stroke="'+p[2]+'" stroke-width="2.5" stroke-opacity=".5"/>';
+    const textile='<pattern id="'+uid+'-dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.5" fill="'+p[2]+'" fill-opacity=".2"/><circle cx="17" cy="17" r="1.5" fill="'+p[3]+'" fill-opacity=".26"/><path d="M12 2 L14 5 L12 8 L10 5Z" fill="'+p[3]+'" fill-opacity=".16"/></pattern>';
+    return '<svg class="'+(cls||'theme-art-svg')+'" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 510 410" role="img" aria-label="'+safe(v[0])+' Indian-inspired occasion banner">'+
+      '<defs><linearGradient id="'+uid+'-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+p[0]+'"/><stop offset=".55" stop-color="'+p[1]+'"/><stop offset="1" stop-color="'+p[0]+'"/></linearGradient><radialGradient id="'+uid+'-glow"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+textile+'</defs>'+
+      '<rect x="4" y="4" width="502" height="402" rx="28" fill="url(#'+uid+'-bg)"/><rect x="4" y="4" width="502" height="402" rx="28" fill="url(#'+uid+'-dots)" opacity=".6"/>'+
+      '<circle cx="255" cy="207" r="175" fill="url(#'+uid+'-glow)" opacity=".6"/>'+
+      '<rect x="13" y="13" width="484" height="384" rx="24" fill="none" stroke="'+p[3]+'" stroke-width="2.4"/><rect x="21" y="21" width="468" height="368" rx="19" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2"/>'+
+      arch+rangoli+
+      '<path d="M82 70 Q255 133 428 70" fill="none" stroke="'+p[2]+'" stroke-width="3" stroke-opacity=".7"/>'+toran+marigold+
+      paisley+
+      '<g>'+v[5]+'</g>'+
+      '<path d="M28 42 H72 M28 42 V86 M482 42 H438 M482 42 V86 M28 368 H72 M28 368 V324 M482 368 H438 M482 368 V324" fill="none" stroke="'+p[3]+'" stroke-width="3" stroke-linecap="round"/>'+
+      '<g fill="'+p[3]+'"><path d="M255 24 L263 37 L278 41 L263 46 L255 59 L247 46 L232 41 L247 37Z"/><circle cx="255" cy="378" r="5"/><circle cx="43" cy="205" r="4"/><circle cx="467" cy="205" r="4"/></g>'+
+      '</svg>';
   }
   window.BakeryThemeArt={list:Object.keys(D),get:get,svg:svg};
 })();
