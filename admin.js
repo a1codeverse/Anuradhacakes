@@ -234,18 +234,25 @@
   async function deleteItem(type,id){if(!confirm('Delete this item from the website?'))return;const table={products:'products',banners:'banners',seasonal:'seasonal_collections',blogs:'blog_posts'}[type];const {error}=await db.from(table).delete().eq('id',id);checkError(error);toast('Item deleted.');await fetchAll();}
   function editItem(type,id){const item=cache[type].find(x=>String(x.id)===String(id));if(!item)return;openTab(type);
     if(type==='products'){$('#productId').value=item.id;$('#productName').value=item.name||'';$('#productCategory').value=item.category||'Celebration';$('#productDetail').value=item.detail||'';$('#productTag').value=item.tag||'';$('#productOrder').value=item.sort_order||10;$('#cancelProduct').classList.remove('hidden');}
-    if(type==='banners'){$('#bannerId').value=item.id;$('#bannerLabel').value=item.label||'';$('#bannerEyebrow').value=item.eyebrow||'';$('#bannerTitle').value=item.title||'';$('#bannerDescription').value=item.description||'';$('#bannerButton').value=item.button_text||'';$('#bannerLink').value=item.button_link||'#cakes';$('#bannerTheme').value=item.theme||'signature';$('#bannerOrder').value=item.sort_order||10;$('#bannerActive').checked=item.is_active!==false;$('#cancelBanner').classList.remove('hidden');}
+    if(type==='banners'){$('#bannerId').value=item.id;$('#bannerLabel').value=item.label||'';$('#bannerEyebrow').value=item.eyebrow||'';$('#bannerTitle').value=item.title||'';$('#bannerDescription').value=item.description||'';$('#bannerButton').value=item.button_text||'';$('#bannerLink').value=item.button_link||'#cakes';$('#bannerTheme').value=item.theme||'signature';$('#bannerGroup').value=item.banner_group||(['birthday','anniversary','customcake','cakes','signature'].includes(item.theme)?'evergreen':'special');$('#bannerSlot').value=item.slot_key||'birthday';$('#bannerStartDate').value=item.starts_on||'';$('#bannerEndDate').value=item.ends_on||'';$('#bannerOrder').value=item.sort_order||10;$('#bannerActive').checked=item.banner_group==='evergreen'||item.is_active!==false;toggleBannerFields();$('#cancelBanner').classList.remove('hidden');}
     if(type==='seasonal'){$('#seasonalId').value=item.id;$('#seasonalTitle').value=item.title||'';$('#seasonalDesc').value=item.description||'';$('#seasonalOrder').value=item.sort_order||10;$('#seasonalTheme').value=item.theme||'seasonal';$('#seasonalActive').checked=item.is_active!==false;$('#cancelSeasonal').classList.remove('hidden');}
     if(type==='blogs'){$('#blogId').value=item.id;$('#blogTitle').value=item.title||'';$('#blogCategory').value=item.category||'';$('#blogExcerpt').value=item.excerpt||'';$('#blogBody').value=item.body||'';$('#blogPublished').checked=item.is_published!==false;$('#cancelBlog').classList.remove('hidden');}
     window.scrollTo({top:$('#dashboard').offsetTop-20,behavior:'smooth'});
   }
   function resetForm(form,button){form.reset();const id=form.querySelector('input[type=hidden]');if(id)id.value='';if(button)button.classList.add('hidden');}
+  const EVERGREEN_SLOTS=[['birthday','Birthday'],['anniversary','Anniversary'],['customcake','Custom Cake'],['cakes','Cakes & Desserts'],['signature','Everyday Celebrations']];
+  function toggleBannerFields(){
+    const evergreen=$('#bannerGroup').value==='evergreen';
+    $('#bannerSlotWrap').classList.toggle('hidden',!evergreen);
+    $('#bannerDateFields').classList.toggle('hidden',evergreen);
+    $('#bannerActiveLabel').textContent=evergreen?'Permanent slide is always shown':'Show this special banner during its selected date range';
+  }
   function setPreset(id) {
     const p = presetData.find(x => x[0] === id);
     if (!p) return;
     resetForm($('#bannerForm'), $('#cancelBanner'));
-    // If this theme already exists, edit that saved theme instead of making duplicates.
-    const existing = cache.banners.find(b => b.theme === id);
+    const group=EVERGREEN_SLOTS.some(slot=>slot[0]===id)?'evergreen':'special';
+    const existing=cache.banners.find(b=>b.theme===id&&(b.banner_group|| (EVERGREEN_SLOTS.some(slot=>slot[0]===b.theme)?'evergreen':'special'))===group);
     $('#bannerId').value = existing?.id || '';
     $('#bannerLabel').value = p[1];
     $('#bannerEyebrow').value = p[2];
@@ -254,14 +261,22 @@
     $('#bannerButton').value = p[5];
     $('#bannerLink').value = '#cakes';
     $('#bannerTheme').value = id;
-    $('#bannerActive').checked = true;
-    $('#bannerOrder').value = existing?.sort_order || 10;
+    $('#bannerGroup').value=group;
+    $('#bannerSlot').value=id;
+    $('#bannerStartDate').value=existing?.starts_on||'';
+    $('#bannerEndDate').value=existing?.ends_on||'';
+    $('#bannerActive').checked = group==='evergreen'||(existing?existing.is_active!==false:true);
+    $('#bannerOrder').value = existing?.sort_order || (group==='evergreen'?EVERGREEN_SLOTS.findIndex(slot=>slot[0]===id)+1:10);
+    toggleBannerFields();
     if (existing) $('#cancelBanner').classList.remove('hidden');
     $('#bannerForm').scrollIntoView({behavior:'smooth', block:'center'});
   }
   async function init(){
     if(!ready){showDemoPanel();return;}
     $('#bannerTheme').innerHTML=themes.map(t=>`<option value="${t[0]}">${escape(t[1])}</option>`).join('');
+    $('#bannerSlot').innerHTML=EVERGREEN_SLOTS.map(t=>`<option value="${t[0]}">${escape(t[1])}</option>`).join('');
+    $('#bannerGroup').addEventListener('change',toggleBannerFields);
+    toggleBannerFields();
     $('#seasonalTheme').innerHTML=themes.map(t=>`<option value="${t[0]}">${escape(t[1])}</option>`).join('');
     $('#bannerPresets').innerHTML=presetData.map(p=>`<button class="preset-button" type="button" data-preset="${p[0]}">${escape(p[1])}<small>Use this occasion theme ↗</small></button>`).join('');
     $$('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>setPreset(btn.dataset.preset)));
@@ -287,7 +302,9 @@
       const old = cache.banners.find(p => String(p.id) === id);
       const theme = $('#bannerTheme').value;
       const themeInfo = themes.find(t => t[0] === theme);
-      const isActive = $('#bannerActive').checked;
+      const group=$('#bannerGroup').value;
+      const slot=group==='evergreen'?$('#bannerSlot').value:'special';
+      const isActive = group==='evergreen'?true:$('#bannerActive').checked;
       const data = {
         label: $('#bannerLabel').value.trim(),
         eyebrow: $('#bannerEyebrow').value.trim(),
@@ -296,17 +313,24 @@
         button_text: $('#bannerButton').value.trim(),
         button_link: $('#bannerLink').value.trim() || '#cakes',
         theme,
-        background: `linear-gradient(110deg,${themeInfo?.[2] || '#fff6eb'},#ffedf1 55%,#f5d9e2)`,
-        sort_order: Number($('#bannerOrder').value) || 10,
+        banner_group:group,
+        slot_key:slot,
+        starts_on:group==='special'?($('#bannerStartDate').value||null):null,
+        ends_on:group==='special'?($('#bannerEndDate').value||null):null,
+        background: themeInfo?.[2] || 'linear-gradient(110deg,#fff6eb,#ffedf1 55%,#f5d9e2)',
+        sort_order: group==='evergreen'?EVERGREEN_SLOTS.findIndex(x=>x[0]===slot)+1:(Number($('#bannerOrder').value)||10),
         is_active: isActive
       };
       if (image_url) data.image_url = image_url;
       else if (old?.image_url) data.image_url = old.image_url;
-      
-
-      // Multiple active banners form the homepage carousel; each can be enabled or paused independently.
+      if(data.starts_on&&data.ends_on&&data.ends_on<data.starts_on) throw new Error('Hide-after date must be on or after the start date.');
+      if(group==='special'&&isActive){
+        const {error}=await db.from('banners').update({is_active:false}).eq('banner_group','special');
+        checkError(error);
+      }
       await save('banners', data, id);
       resetForm($('#bannerForm'), $('#cancelBanner'));
+      toggleBannerFields();
     } catch (err) {
       toast(err.message);
     }
