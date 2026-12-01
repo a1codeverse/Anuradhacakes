@@ -78,14 +78,16 @@
       const previous=getPreset(state.theme);
       if(previous) state.banners=[{theme:state.theme,title:state.title||previous[3],description:state.description||previous[4],bannerImage:state.bannerImage||''}];
     }
-    // A fresh demo starts with three attractive slides so the homepage slider is visible immediately.
-    if(!state.slidesInitialized){
+    // Migrate older demo browsers to the current three-slide starter set exactly once.
+    // Keep any occasion slides the owner has already added.
+    if(state.slidesInitializedVersion!==2){
       ['signature','birthday','seasonal'].forEach(id=>{
         if(!state.banners.some(x=>x.theme===id)){
           const p=getPreset(id);if(p)state.banners.push({theme:id,title:p[3],description:p[4],art:themeArt[id]||'✧'});
         }
       });
       state.slidesInitialized=true;
+      state.slidesInitializedVersion=2;
       saveDemo(state);
     }
     let selected=state.selectedTheme || state.theme || state.banners[0]?.theme || 'signature';
