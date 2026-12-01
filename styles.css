@@ -39,3 +39,18 @@
 @keyframes posterFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
 @media(max-width:900px){.hero-artwork{width:min(43vw,420px);height:380px}.occasion-poster{width:86%;height:86%;padding:21px 18px 17px}}
 @media(max-width:650px){.hero-artwork{width:100%;height:315px;max-width:360px;margin:0 auto}.occasion-poster{width:78%;height:88%;padding:18px 16px 14px}.poster-mark{font-size:78px}.poster-label{font-size:8px;letter-spacing:.2em}.poster-tagline{font-size:22px}.poster-topline,.poster-bottomline{font-size:5.5px}}
+
+/* Occasion theme artwork: hand-drawn vector illustrations, not cake catalogue photos */
+.hero-artwork{position:relative;z-index:2;width:min(42vw,500px);height:450px;display:grid;place-items:center;perspective:1100px}
+.occasion-poster.theme-poster{width:100%;height:100%;position:relative;display:grid;place-items:center;padding:0;background:transparent;border:0;box-shadow:none;transform:none;overflow:visible}
+.theme-art-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 22px 24px rgba(65,25,39,.16))}
+.hero-theme-svg{width:100%;height:auto;max-height:440px;transition:transform .6s ease}
+.hero-artwork:hover .hero-theme-svg{transform:translateY(-5px) rotate(-.5deg)}
+.occasion-art-caption{position:absolute;bottom:29px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:5px;align-items:center;white-space:nowrap;color:#583a42;text-shadow:0 1px 4px #fff9}
+.occasion-art-caption span{font:700 7px var(--sans);letter-spacing:.22em}
+.occasion-art-caption b{font:600 10px var(--sans);letter-spacing:.18em;color:#7b344a}
+.occasion-poster.custom-art-poster{width:82%;height:88%;position:relative;transform:rotate(1deg);overflow:hidden;border-radius:7px;box-shadow:0 25px 60px rgba(80,25,43,.18)}
+.theme-art-fallback{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(145deg,#fff1f4,#ead9e7);font:500 24px var(--serif);color:#81364b}
+.hero.slide-transition .hero-artwork{animation:heroImageEnter .8s cubic-bezier(.2,.7,.2,1) both}
+@media(max-width:900px){.hero-artwork{width:min(46vw,420px);height:390px}}
+@media(max-width:650px){.hero-artwork{width:100%;height:315px;max-width:360px;margin:0 auto}.theme-art-svg.hero-theme-svg{max-height:310px}.occasion-art-caption{bottom:18px}.occasion-art-caption span{font-size:6px}.occasion-art-caption b{font-size:8px}}
