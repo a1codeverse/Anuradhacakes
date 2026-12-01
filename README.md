@@ -36,10 +36,10 @@ The public site works with starter content before Supabase is connected. The own
    ```js
    window.BAKERY_SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
    window.BAKERY_SUPABASE_ANON_KEY = "YOUR_PUBLIC_ANON_OR_PUBLISHABLE_KEY";
-   window.BAKERY_WHATSAPP_NUMBER = "91XXXXXXXXXX";
+   window.BAKERY_WHATSAPP_NUMBER = "918269760476";
    ```
 
-   The WhatsApp number must be confirmed in international format (country code + 10-digit Indian mobile, digits only). The number supplied with the brief appears as `18269760476` (11 digits), so it should be verified before adding it. Until then, the site opens WhatsApp's share picker instead of guessing a contact.
+   The WhatsApp number must be confirmed in international format (country code + 10-digit Indian mobile, digits only). The brief contains an HTML-encoded leading `9`; it decodes to `918269760476` (country code 91 + mobile 8269760476). This number is prefilled in `supabase-config.js`. Please confirm with the bakery owner before launch.
 
 5. In **Authentication → Users**, create the owner's user account. Disable public sign-ups if you do not need them. Use a strong password and turn on MFA/2FA for the owner account if available.
 6. Copy the new owner's User UID from the Authentication Users page. In the SQL Editor, run this command with the real UID:
