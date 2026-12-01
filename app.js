@@ -47,7 +47,8 @@
   let products = [...defaultProducts];
   let activeFilter = 'all';
   let slideIndex = 0;
-  let banners = [{...presets[0]}];
+  const defaultBannerIds = ['signature','birthday','seasonal'];
+  let banners = defaultBannerIds.map(id => ({...presets.find(p => p.id === id)}));
   let blogPosts = [];
   let seasonal = [{title:'Christmas',description:'Festive tables, thoughtful gifting and limited-edition flavours — our seasonal collection brings a little extra magic to every occasion.',image_url:'assets/floral-name-cake.webp',background:'linear-gradient(110deg,#f7eee2,#f3d7d9 55%,#e9c8c7)'},{title:'New Year'},{title:"Valentine's"},{title:'Diwali'},{title:'Just because'}];
   let selectedColour = '#f3a9bf';
@@ -87,7 +88,7 @@
     if(artwork){
       artwork.innerHTML=isCustomArtwork
         ? `<div class="occasion-poster custom-art-poster"><img src="${escapeAttr(b.image)}" alt="${escapeAttr(b.label||'Occasion artwork')}"><div class="poster-overlay"><span>ANURADHA'S CAKES</span><b>${escapeHtml((b.label||'SPECIAL OCCASION').toUpperCase())}</b></div></div>`
-        : `<div class="occasion-poster theme-poster">${window.BakeryThemeArt ? window.BakeryThemeArt.svg(occasion, 'theme-art-svg hero-theme-svg') : '<div class="theme-art-fallback">ANURADHA\'S CAKES</div>'}<div class="occasion-art-caption"><span>ANURADHA'S CAKES</span><b>${escapeHtml((b.label||'OCCASION EDITION').toUpperCase())}</b></div></div>`;
+        : `<div class="occasion-poster theme-poster">${window.BakeryThemeArt ? window.BakeryThemeArt.svg(occasion, 'theme-art-svg hero-theme-svg') : '<div class="theme-art-fallback">ANURADHA\'S CAKES</div>'}</div>`;
     }
     const controls = $('.hero-controls');
     if (controls) controls.hidden = banners.length < 2;
@@ -388,19 +389,26 @@
       const demo=JSON.parse(localStorage.getItem('anuradha_bakery_demo_v1')||'{}');
       if(demo.tagline){$('#brandTagline').textContent=demo.tagline;$('#footerTagline').textContent=demo.tagline;}
       if(demo.offer){$('#announcementText').textContent=demo.offer;}
-      if(Array.isArray(demo.banners)&&demo.banners.length){
-        const ordered=[...demo.banners];
-        const preferred=demo.selectedTheme||demo.theme||ordered[0].theme;
-        ordered.sort((a,b)=>(a.theme===preferred?-1:0)-(b.theme===preferred?-1:0));
-        banners=ordered.map(slide=>{
-          const p=presets.find(x=>x.id===slide.theme)||presets[0];
-          return {...p,title:slide.title||p.title,description:slide.description||p.description,image:slide.bannerImage||((slide.image&&(/^(https?:|data:)/).test(slide.image))?slide.image:'')};
-        });
-        slideIndex=0;
-      } else if(demo.theme){
-        const p=presets.find(x=>x.id===demo.theme)||presets[0];
-        banners=[{...p,title:demo.title||p.title,description:demo.description||p.description,image:demo.bannerImage||p.image}];
+      const savedSlides=Array.isArray(demo.banners)?demo.banners.filter(slide=>slide&&slide.theme):[];
+      if(!savedSlides.length&&demo.theme){
+        savedSlides.push({theme:demo.theme,title:demo.title,description:demo.description,bannerImage:demo.bannerImage});
       }
+      const slidesByTheme=new Map(savedSlides.map(slide=>[slide.theme,slide]));
+      // Upgrade older demo browsers to the three starter slides without removing owner-added slides.
+      defaultBannerIds.forEach(id=>{
+        if(!slidesByTheme.has(id)){
+          const preset=presets.find(item=>item.id===id);
+          if(preset) slidesByTheme.set(id,{theme:id,title:preset.title,description:preset.description});
+        }
+      });
+      const preferred=demo.selectedTheme||demo.theme||'signature';
+      const ordered=[...slidesByTheme.values()];
+      ordered.sort((a,b)=>Number(b.theme===preferred)-Number(a.theme===preferred));
+      banners=ordered.map(slide=>{
+        const p=presets.find(x=>x.id===slide.theme)||presets[0];
+        return {...p,title:slide.title||p.title,description:slide.description||p.description,image:slide.bannerImage||slide.image||p.image};
+      });
+      slideIndex=0;
     } catch(e) { console.warn('Demo preview could not be read',e); }
     $('#year').textContent=new Date().getFullYear();
     const menu=$('#menuToggle');menu.addEventListener('click',()=>{const isOpen=$('#mainNav').classList.toggle('open');menu.setAttribute('aria-expanded',String(isOpen));});
