@@ -53,8 +53,8 @@
     $('#demoSaveBrand').onclick=()=>{const x=readDemo();x.tagline=$('#demoTagline').value;x.offer=$('#demoOffer').value;saveDemo(x);toast('Demo brand details saved. Refresh website preview.');};
     $('#demoSaveBanner').onclick=()=>{const x=readDemo();x.theme=$('#demoTheme').value;x.title=$('#demoTitle').value;x.description=$('#demoDescription').value;const f=$('#demoBannerImage').files[0];if(f){if(f.size>1500000){toast('Choose an image under 1.5 MB for this demo.');return;}const rd=new FileReader();rd.onload=()=>{x.bannerImage=rd.result;saveDemo(x);toast('Banner preview published. Open/refresh website.');};rd.readAsDataURL(f);}else{saveDemo(x);toast('Banner preview published. Open/refresh website.');}};
     $('#demoReset').onclick=()=>{localStorage.removeItem(DEMO_KEY);showDemoPanel();toast('Demo changes reset.');};
-    $('#logoutButton').textContent='Demo mode';
-    $('#logoutButton').onclick=()=>toast('Demo mode has no sign-in. Secure owner login will be added later.');
+    // Demo panel replaces the dashboard markup, so the original logout button no longer exists.
+    // Keep the demo panel self-contained and avoid dereferencing a removed element.
   }
   function showLogin(){ $('#setupCard').classList.add('hidden');$('#loginCard').classList.remove('hidden');$('#dashboard').classList.add('hidden'); }
   function showDashboard(){ $('#setupCard').classList.add('hidden');$('#loginCard').classList.add('hidden');$('#dashboard').classList.remove('hidden');$('#signedInAs').textContent=`Signed in as ${currentUser?.email||'authorised owner'}`; }
