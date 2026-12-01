@@ -49,11 +49,32 @@ create table if not exists public.banners (
   theme text not null default 'signature',
   background text not null default '',
   image_url text not null default '',
+  banner_group text not null default 'special',
+  slot_key text not null default 'legacy',
+  starts_on date,
+  ends_on date,
   sort_order integer not null default 10,
   is_active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Banner placement: five permanent evergreen slots plus one scheduled special-event slot.
+alter table public.banners add column if not exists banner_group text not null default 'special';
+alter table public.banners add column if not exists slot_key text not null default 'legacy';
+alter table public.banners add column if not exists starts_on date;
+alter table public.banners add column if not exists ends_on date;
+
+-- One-time migration of rows created by earlier versions of the banner studio.
+update public.banners
+set banner_group = case when theme in ('birthday','anniversary','customcake','cakes','signature') then 'evergreen' else 'special' end,
+    slot_key = case when theme in ('birthday','anniversary','customcake','cakes','signature') then theme else 'special' end,
+    is_active = case when theme in ('birthday','anniversary','customcake','cakes','signature') then true else false end
+where slot_key = 'legacy';
+
+create unique index if not exists banners_evergreen_slot_key_uidx
+on public.banners (slot_key)
+where banner_group = 'evergreen';
 
 create table if not exists public.seasonal_collections (
   id uuid primary key default gen_random_uuid(),
@@ -200,15 +221,27 @@ begin
   end if;
 end $$;
 
--- Starter banner slides (the owner can add all 25 ready-made occasion themes in the Banner Studio).
+-- Five permanent homepage slides. The special occasion slot is intentionally empty until the owner activates one.
 do $$
 begin
-  if not exists (select 1 from public.banners) then
-    insert into public.banners (label, eyebrow, title, description, button_text, button_link, theme, background, image_url, sort_order, is_active) values
-      ('Signature / Everyday','BAKED WITH LOVE · MADE FOR YOUR MOMENTS','A little sweetness|goes a long way.','Thoughtfully crafted cakes for the moments you’ll remember forever.','Explore our cakes','#cakes','signature','linear-gradient(110deg,#fff6eb,#ffedf1 55%,#f5d9e2)','assets/pink-floral-cake.webp',10,true),
-      ('Valentine Week','A LITTLE LOVE, A LOT OF FROSTING','Say it with|something sweet.','Heart-led creations for love notes, date nights and all your favourite people.','Explore love notes','#cakes','valentine','linear-gradient(110deg,#fff0f2,#fad3df 55%,#f4b8ce)','assets/heart-message-cake.webp',20,true),
-      ('Christmas','A SEASON OF SPARKLE & SWEETNESS','Make the season|merry & delicious.','Bring everyone together with festive bakes, gifting boxes and celebration cakes.','See festive treats','#desserts','christmas','linear-gradient(110deg,#f7eee2,#f3d7d9 55%,#e9c8c7)','assets/floral-name-cake.webp',30,true),
-      ('New Year','A FRESH YEAR, A SWEET START','Here’s to|beautiful beginnings.','Celebrate the countdown, the new plans and every little win along the way.','Celebrate with us','#cakes','newyear','linear-gradient(110deg,#f8f0e6,#f1e0df 55%,#dfc8d3)','assets/chocolate-fan-cake.webp',40,true),
-      ('Diwali','LIGHT, LOVE & LITTLE SWEET MOMENTS','Let every|celebration glow.','Thoughtful festive cakes and sweet boxes made for sharing the joy.','Explore festive collection','#desserts','diwali','linear-gradient(110deg,#fff4db,#f6dfcb 55%,#e8c1b7)','assets/dry-fruit-bites.webp',50,true);
+  if not exists (select 1 from public.banners where banner_group='evergreen' and slot_key='birthday') then
+    insert into public.banners (label,eyebrow,title,description,button_text,button_link,theme,background,image_url,banner_group,slot_key,sort_order,is_active)
+    values ('Birthday','MAKE A WISH · WE’LL BAKE THE MAGIC','A birthday|made unforgettable.','Big wishes deserve a cake that feels just as special.','Design a birthday cake','#customize','birthday','linear-gradient(110deg,#fff3e9,#f5d8e7 55%,#e8dcf1)','assets/boss-baby-cake.webp','evergreen','birthday',10,true);
+  end if;
+  if not exists (select 1 from public.banners where banner_group='evergreen' and slot_key='anniversary') then
+    insert into public.banners (label,eyebrow,title,description,button_text,button_link,theme,background,image_url,banner_group,slot_key,sort_order,is_active)
+    values ('Anniversary','CELEBRATE THE LITTLE FOREVER','Love looks|good in layers.','Mark another beautiful year with a cake made just for two.','Create an anniversary cake','#customize','anniversary','linear-gradient(110deg,#fff3ed,#f4dfd9 55%,#eac8d4)','assets/floral-name-cake.webp','evergreen','anniversary',20,true);
+  end if;
+  if not exists (select 1 from public.banners where banner_group='evergreen' and slot_key='customcake') then
+    insert into public.banners (label,eyebrow,title,description,button_text,button_link,theme,background,image_url,banner_group,slot_key,sort_order,is_active)
+    values ('Custom Cake Studio','YOUR IDEA, OUR ICING','Dream it.|We’ll bake it.','Design a cake that feels truly yours, from flavour to the smallest finishing detail.','Create your cake','#customize','customcake','linear-gradient(110deg,#fff2e9,#e9c8b5 55%,#f8e4d8)','assets/pink-floral-cake.webp','evergreen','customcake',30,true);
+  end if;
+  if not exists (select 1 from public.banners where banner_group='evergreen' and slot_key='cakes') then
+    insert into public.banners (label,eyebrow,title,description,button_text,button_link,theme,background,image_url,banner_group,slot_key,sort_order,is_active)
+    values ('Cakes & Desserts','A LITTLE SOMETHING FOR EVERY CRAVING','Cakes, treats|and happy moments.','Explore celebration cakes, indulgent desserts and thoughtful sweet boxes.','Explore the menu','#cakes','cakes','linear-gradient(110deg,#fff4eb,#ecd8c1 55%,#f7e9dd)','assets/chocolate-drip-tall.webp','evergreen','cakes',40,true);
+  end if;
+  if not exists (select 1 from public.banners where banner_group='evergreen' and slot_key='signature') then
+    insert into public.banners (label,eyebrow,title,description,button_text,button_link,theme,background,image_url,banner_group,slot_key,sort_order,is_active)
+    values ('Everyday Celebrations','BAKED WITH LOVE · MADE FOR YOUR MOMENTS','A little sweetness|goes a long way.','Thoughtfully crafted cakes for the moments you’ll remember forever.','Explore our cakes','#cakes','signature','linear-gradient(110deg,#fff6eb,#ffedf1 55%,#f5d9e2)','assets/pink-floral-cake.webp','evergreen','signature',50,true);
   end if;
 end $$;
