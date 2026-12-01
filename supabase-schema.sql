@@ -59,7 +59,7 @@ create table if not exists public.banners (
   updated_at timestamptz not null default now()
 );
 
--- Banner placement: five permanent evergreen slots plus one scheduled special-event slot.
+-- Banner placement: four permanent evergreen slots plus one scheduled special-event slot.
 alter table public.banners add column if not exists banner_group text not null default 'special';
 alter table public.banners add column if not exists slot_key text not null default 'legacy';
 alter table public.banners add column if not exists starts_on date;
@@ -67,20 +67,24 @@ alter table public.banners add column if not exists ends_on date;
 
 -- One-time migration of rows created by earlier versions of the banner studio.
 update public.banners
-set banner_group = case when theme in ('birthday','anniversary','customcake','cakes','signature') then 'evergreen' else 'special' end,
-    slot_key = case when theme in ('birthday','anniversary','customcake','cakes','signature') then theme else 'special' end,
-    is_active = case when theme in ('birthday','anniversary','customcake','cakes','signature') then true else false end
+set banner_group = case when theme in ('anniversary','customcake','cakes','signature') then 'evergreen' else 'special' end,
+    slot_key = case when theme in ('anniversary','customcake','cakes','signature') then theme else 'special' end,
+    is_active = case when theme in ('anniversary','customcake','cakes','signature') then true else false end
 where slot_key = 'legacy';
+
+-- Remove Birthday from the permanent rotation while keeping it as a disabled special-theme preset.
+update public.banners
+set banner_group='special', slot_key='special', is_active=false
+where banner_group='evergreen' and (slot_key='birthday' or theme='birthday');
 
 create unique index if not exists banners_evergreen_slot_key_uidx
 on public.banners (slot_key)
 where banner_group = 'evergreen';
 
--- Use the bakery's existing uploaded photos for the five year-round slots.
+-- Use the bakery's existing uploaded photos for the four year-round slots.
 -- Preserve owner-uploaded remote artwork; replace only empty or legacy local defaults.
 update public.banners
 set image_url = case slot_key
-  when 'birthday' then 'assets/boss-baby-cake.webp'
   when 'anniversary' then 'assets/floral-name-cake.webp'
   when 'customcake' then 'assets/heart-message-cake.webp'
   when 'cakes' then 'assets/chocolate-drip-tall.webp'
@@ -234,13 +238,9 @@ begin
   end if;
 end $$;
 
--- Five permanent homepage slides. The special occasion slot is intentionally empty until the owner activates one.
+-- Four permanent homepage slides. The special occasion slot is intentionally empty until the owner activates one.
 do $$
 begin
-  if not exists (select 1 from public.banners where banner_group='evergreen' and slot_key='birthday') then
-    insert into public.banners (label,eyebrow,title,description,button_text,button_link,theme,background,image_url,banner_group,slot_key,sort_order,is_active)
-    values ('Birthday','MAKE A WISH · WE’LL BAKE THE MAGIC','A birthday|made unforgettable.','Big wishes deserve a cake that feels just as special.','Design a birthday cake','#customize','birthday','linear-gradient(110deg,#fff3e9,#f5d8e7 55%,#e8dcf1)','assets/boss-baby-cake.webp','evergreen','birthday',10,true);
-  end if;
   if not exists (select 1 from public.banners where banner_group='evergreen' and slot_key='anniversary') then
     insert into public.banners (label,eyebrow,title,description,button_text,button_link,theme,background,image_url,banner_group,slot_key,sort_order,is_active)
     values ('Anniversary','CELEBRATE THE LITTLE FOREVER','Love looks|good in layers.','Mark another beautiful year with a cake made just for two.','Create an anniversary cake','#customize','anniversary','linear-gradient(110deg,#fff3ed,#f4dfd9 55%,#eac8d4)','assets/floral-name-cake.webp','evergreen','anniversary',20,true);
