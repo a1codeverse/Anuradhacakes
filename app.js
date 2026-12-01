@@ -378,6 +378,15 @@
   }
 
   function init() {
+    try {
+      const demo=JSON.parse(localStorage.getItem('anuradha_bakery_demo_v1')||'{}');
+      if(demo.tagline){$('#brandTagline').textContent=demo.tagline;$('#footerTagline').textContent=demo.tagline;}
+      if(demo.offer){$('#announcementText').textContent=demo.offer;}
+      if(demo.theme){
+        const p=presets.find(x=>x.theme===demo.theme)||presets[0];
+        banners=[{...p,title:demo.title||p.title,description:demo.description||p.description,image:demo.bannerImage||p.image}];
+      }
+    } catch(e) { console.warn('Demo preview could not be read',e); }
     $('#year').textContent=new Date().getFullYear();
     const menu=$('#menuToggle');menu.addEventListener('click',()=>{const isOpen=$('#mainNav').classList.toggle('open');menu.setAttribute('aria-expanded',String(isOpen));});
     $$('#mainNav a').forEach(a=>a.addEventListener('click',()=>{$('#mainNav').classList.remove('open');menu.setAttribute('aria-expanded','false');}));

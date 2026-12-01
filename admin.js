@@ -38,6 +38,24 @@
   if(ready) db=window.supabase.createClient(window.BAKERY_SUPABASE_URL,window.BAKERY_SUPABASE_ANON_KEY);
 
   function showSetup(){ $('#setupCard').classList.remove('hidden');$('#loginCard').classList.add('hidden'); }
+  const DEMO_KEY='anuradha_bakery_demo_v1';
+  function readDemo(){try{return JSON.parse(localStorage.getItem(DEMO_KEY)||'{}')}catch{return {}}}
+  function saveDemo(d){localStorage.setItem(DEMO_KEY,JSON.stringify(d));}
+  function showDemoPanel(){
+    const d=readDemo();
+    $('#setupCard').classList.add('hidden');$('#loginCard').classList.add('hidden');$('#dashboard').classList.remove('hidden');
+    $('#signedInAs').textContent='DEMO MODE · Changes appear on this browser only';
+    $('#dashboard').innerHTML=`
+      <div class="dashboard-heading"><div><p class="eyebrow">CLIENT PREVIEW · DEMO MODE</p><h1>Website <em>Studio</em></h1><p class="muted">Try edits below, then open the website in another tab to preview them.</p></div><button id="demoReset" class="ghost-btn">Reset demo</button></div>
+      <div class="setup-card" style="display:block;margin:20px 0"><p class="eyebrow">BRAND CONTENT</p><label>Website tagline<input id="demoTagline" value="${escape(d.tagline||'A celebration of flavours')}"></label><label>Announcement / offer<input id="demoOffer" value="${escape(d.offer||'')}" placeholder="e.g. Festive orders now open"></label><button class="primary-btn" id="demoSaveBrand">Save brand details</button></div>
+      <div class="setup-card" style="display:block;margin:20px 0"><p class="eyebrow">HOMEPAGE BANNER</p><label>Choose occasion theme<select id="demoTheme">${themes.map(t=>`<option value="${t[0]}" ${(d.theme||'signature')===t[0]?'selected':''}>${escape(t[1])}</option>`).join('')}</select></label><label>Banner heading<input id="demoTitle" value="${escape(d.title||'A little sweetness | goes a long way.')}"></label><label>Banner description<textarea id="demoDescription">${escape(d.description||'Thoughtfully crafted cakes for the moments you’ll remember forever.')}</textarea></label><label>Banner photo<input id="demoBannerImage" type="file" accept="image/*"></label><button class="primary-btn" id="demoSaveBanner">Publish banner preview</button></div>
+      <div class="setup-card" style="display:block;margin:20px 0"><p class="eyebrow">DEMO NOTICE</p><p class="muted">This is a temporary browser-only demo. It does not use a login or send changes to other devices. Do not enter real customer data or confidential information.</p><a class="primary-btn" href="index.html" target="_blank">Open website preview ↗</a></div>`;
+    $('#demoSaveBrand').onclick=()=>{const x=readDemo();x.tagline=$('#demoTagline').value;x.offer=$('#demoOffer').value;saveDemo(x);toast('Demo brand details saved. Refresh website preview.');};
+    $('#demoSaveBanner').onclick=()=>{const x=readDemo();x.theme=$('#demoTheme').value;x.title=$('#demoTitle').value;x.description=$('#demoDescription').value;const f=$('#demoBannerImage').files[0];if(f){if(f.size>1500000){toast('Choose an image under 1.5 MB for this demo.');return;}const rd=new FileReader();rd.onload=()=>{x.bannerImage=rd.result;saveDemo(x);toast('Banner preview published. Open/refresh website.');};rd.readAsDataURL(f);}else{saveDemo(x);toast('Banner preview published. Open/refresh website.');}};
+    $('#demoReset').onclick=()=>{localStorage.removeItem(DEMO_KEY);showDemoPanel();toast('Demo changes reset.');};
+    $('#logoutButton').textContent='Demo mode';
+    $('#logoutButton').onclick=()=>toast('Demo mode has no sign-in. Secure owner login will be added later.');
+  }
   function showLogin(){ $('#setupCard').classList.add('hidden');$('#loginCard').classList.remove('hidden');$('#dashboard').classList.add('hidden'); }
   function showDashboard(){ $('#setupCard').classList.add('hidden');$('#loginCard').classList.add('hidden');$('#dashboard').classList.remove('hidden');$('#signedInAs').textContent=`Signed in as ${currentUser?.email||'authorised owner'}`; }
   function checkError(error){if(error)throw error;}
@@ -99,7 +117,7 @@
     $('#bannerForm').scrollIntoView({behavior:'smooth', block:'center'});
   }
   async function init(){
-    if(!ready){showSetup();return;}
+    if(!ready){showDemoPanel();return;}
     $('#bannerTheme').innerHTML=themes.map(t=>`<option value="${t[0]}">${escape(t[1])}</option>`).join('');
     $('#seasonalTheme').innerHTML=themes.map(t=>`<option value="${t[0]}">${escape(t[1])}</option>`).join('');
     $('#bannerPresets').innerHTML=presetData.map(p=>`<button class="preset-button" type="button" data-preset="${p[0]}">${escape(p[1])}<small>Use this occasion theme ↗</small></button>`).join('');
