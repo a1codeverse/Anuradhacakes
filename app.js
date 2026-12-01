@@ -110,12 +110,27 @@
     $('#heroButton').href = b.link || '#cakes';
     $('#heroBackground').style.background = b.background || 'linear-gradient(110deg,#fff6eb,#ffedf1 55%,#f5d9e2)';
     const occasion=b.id||b.theme||'signature';
-    const isCustomArtwork=Boolean(b.image && /^(https?:|data:)/.test(b.image));
+    // Permanent slides use the supplied bakery photographs; festival slides use Indian SVG art unless the owner uploads a custom image.
+    const specialUpload=Boolean(b.bannerImage || (b.image_url && /^(https?:|data:)/.test(b.image_url)));
+    const showPhoto=!b.isSpecial || specialUpload;
     const artwork=$('#heroArtwork');
     if(artwork){
-      artwork.innerHTML=isCustomArtwork
-        ? `<div class="occasion-poster custom-art-poster"><img src="${escapeAttr(b.image)}" alt="${escapeAttr(b.label||'Occasion artwork')}"><div class="poster-overlay"><span>ANURADHA'S CAKES</span><b>${escapeHtml((b.label||'SPECIAL OCCASION').toUpperCase())}</b></div></div>`
-        : `<div class="occasion-poster theme-poster">${window.BakeryThemeArt ? window.BakeryThemeArt.svg(occasion, 'theme-art-svg hero-theme-svg') : '<div class="theme-art-fallback">ANURADHA\'S CAKES</div>'}</div>`;
+      if(showPhoto){
+        const mainPhoto=b.bannerImage||b.image_url||b.image||'assets/pink-floral-cake.webp';
+        const safeAlt=escapeAttr(b.label||"Anuradha's Cakes");
+        if(Array.isArray(b.gallery)&&b.gallery.length){
+          const tiles=b.gallery.slice(0,2).map((src,i)=>{
+            const alt=i===0?'Brownies and dessert selection':'Bakery gifting selection';
+            return '<div class="hero-photo-tile"><img src="'+escapeAttr(src)+'" alt="'+alt+'"></div>';
+          }).join('');
+          artwork.innerHTML='<div class="hero-photo-collage"><div class="hero-photo-main"><img src="'+escapeAttr(mainPhoto)+'" alt="'+safeAlt+'" fetchpriority="high"></div><div class="hero-photo-stack">'+tiles+'</div><span class="hero-photo-signature">ANURADHA\'S CAKES <i>✦</i> MADE FRESH</span></div>';
+        }else{
+          artwork.innerHTML='<div class="hero-photo-card"><img src="'+escapeAttr(mainPhoto)+'" alt="'+safeAlt+'" fetchpriority="high"><span class="hero-photo-signature">ANURADHA\'S CAKES <i>✦</i> MADE FRESH</span></div>';
+        }
+      }else{
+        artwork.innerHTML='<div class="occasion-poster theme-poster">'+(window.BakeryThemeArt?window.BakeryThemeArt.svg(occasion,'theme-art-svg hero-theme-svg'):'<div class="theme-art-fallback">ANURADHA\'S CAKES</div>')+'</div>';
+      }
+      attachImageFallbacks(artwork);
     }
     const controls = $('.hero-controls');
     if (controls) controls.hidden = banners.length < 2;
