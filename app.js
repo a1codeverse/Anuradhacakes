@@ -66,7 +66,7 @@
   }
   function slideFromPreset(id,saved={}) {
     const preset=presets.find(item=>item.id===id)||presets.find(item=>item.id==='signature');
-    return {...preset,...saved,id,theme:id,label:preset.label,image:saved.bannerImage||saved.image||preset.image,
+    return {...preset,...saved,id,theme:id,label:saved.label||preset.label,image:saved.bannerImage||saved.image||saved.image_url||preset.image,
       button:saved.button||saved.button_text||preset.button,link:saved.link||saved.button_link||preset.link||'#cakes',
       background:saved.background||preset.background};
   }
@@ -76,7 +76,11 @@
       (!specialBanner.startDate || specialBanner.startDate<=today) &&
       (!specialBanner.endDate || specialBanner.endDate>=today)
       ? {...slideFromPreset(specialBanner.theme,specialBanner),isSpecial:true} : null;
-    banners=[...(event?[event]:[]),...evergreenBannerIds.map(id=>slideFromPreset(id,evergreenBanners.find(item=>item.theme===id)||{}))];
+    const permanent=evergreenBannerIds.map(id=>{
+      const saved=evergreenBanners.find(item=>item.slotKey===id||item.theme===id)||{};
+      return slideFromPreset(saved.theme||id,{...saved,slotKey:id});
+    });
+    banners=[...(event?[event]:[]),...permanent];
     if(slideIndex>=banners.length) slideIndex=0;
   }
   function renderProducts() {
@@ -126,7 +130,7 @@
   function resetSlideTimer() {
     clearInterval(slideTimer);
     if (banners.length < 2) return;
-    slideTimer = setInterval(() => { slideIndex = (slideIndex + 1) % banners.length; renderBanners(); }, 5000);
+    slideTimer = setInterval(() => { const oldLength=banners.length; rebuildHomepageSlides(); if(oldLength!==banners.length)slideIndex=0;else slideIndex=(slideIndex+1)%banners.length; renderBanners(); }, 5000);
   }
   function renderSeasonal() {
     $('#seasonalChips').innerHTML = seasonal.map(s => `<span>${escapeHtml(typeof s === 'string' ? s : s.title)}</span>`).join('');
@@ -170,10 +174,10 @@
       if (sl.data?.length) {
         const rows=sl.data;
         const evergreenRows=rows.filter(row=>row.banner_group==='evergreen'||evergreenBannerIds.includes(row.slot_key)||evergreenBannerIds.includes(row.theme));
-        evergreenBanners=evergreenBannerIds.map((id,index)=>{
+        evergreenBanners=evergreenBannerIds.map(id=>{
           const row=evergreenRows.find(item=>item.slot_key===id||item.theme===id);
           const preset=presets.find(item=>item.id===id);
-          return row ? slideFromPreset(id,{...row,label:row.label||preset.label,title:row.title||preset.title,description:row.description||preset.description,image:row.image_url||preset.image,button:row.button_text||preset.button,link:row.button_link||'#cakes'}) : {...preset};
+          return row ? {...slideFromPreset(row.theme||id,{...row,label:row.label||preset.label,title:row.title||preset.title,description:row.description||preset.description,image:row.image_url||preset.image,button:row.button_text||preset.button,link:row.button_link||'#cakes'}),slotKey:id} : {...preset,slotKey:id};
         });
         const eventRow=rows.find(row=>(row.banner_group==='special'||!evergreenBannerIds.includes(row.theme))&&row.is_active!==false);
         specialBanner=eventRow ? {
