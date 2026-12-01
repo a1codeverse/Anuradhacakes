@@ -75,6 +75,8 @@
     if (!banners.length) banners = [{...presets[0]}];
     slideIndex = Math.min(slideIndex, banners.length - 1);
     const b = banners[slideIndex];
+    const hero=$('.hero');
+    if(hero){hero.classList.remove('slide-transition');void hero.offsetWidth;hero.classList.add('slide-transition');}
     $('#heroEyebrow').textContent = b.eyebrow || 'BAKED WITH LOVE';
     $('#heroTitle').innerHTML = (b.title || 'A little sweetness|goes a long way.').split('|').map((line, i) => i === 1 ? `<em>${escapeHtml(line)}</em>` : escapeHtml(line)).join('<br>');
     $('#heroDescription').textContent = b.description || '';
@@ -382,8 +384,14 @@
       const demo=JSON.parse(localStorage.getItem('anuradha_bakery_demo_v1')||'{}');
       if(demo.tagline){$('#brandTagline').textContent=demo.tagline;$('#footerTagline').textContent=demo.tagline;}
       if(demo.offer){$('#announcementText').textContent=demo.offer;}
-      if(demo.theme){
-        const p=presets.find(x=>x.theme===demo.theme)||presets[0];
+      if(Array.isArray(demo.banners)&&demo.banners.length){
+        banners=demo.banners.map(slide=>{
+          const p=presets.find(x=>x.id===slide.theme)||presets[0];
+          return {...p,title:slide.title||p.title,description:slide.description||p.description,image:slide.bannerImage||slide.image||p.image};
+        });
+        slideIndex=0;
+      } else if(demo.theme){
+        const p=presets.find(x=>x.id===demo.theme)||presets[0];
         banners=[{...p,title:demo.title||p.title,description:demo.description||p.description,image:demo.bannerImage||p.image}];
       }
     } catch(e) { console.warn('Demo preview could not be read',e); }
