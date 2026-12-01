@@ -54,3 +54,14 @@
 .hero.slide-transition .hero-artwork{animation:heroImageEnter .8s cubic-bezier(.2,.7,.2,1) both}
 @media(max-width:900px){.hero-artwork{width:min(46vw,420px);height:390px}}
 @media(max-width:650px){.hero-artwork{width:100%;height:315px;max-width:360px;margin:0 auto}.theme-art-svg.hero-theme-svg{max-height:310px}.occasion-art-caption{bottom:18px}.occasion-art-caption span{font-size:6px}.occasion-art-caption b{font-size:8px}}
+
+/* Indian heritage banner finish — rich, ornamental, premium */
+.hero-artwork{width:min(43vw,515px);height:464px}
+.hero-theme-svg{max-height:454px;filter:drop-shadow(0 23px 28px rgba(71,32,24,.18))}
+.occasion-poster.theme-poster{width:100%;height:100%;padding:0}
+.occasion-art-caption{bottom:24px;padding:8px 18px 7px;background:rgba(255,249,236,.9);border:1px solid rgba(174,126,65,.52);outline:1px solid rgba(255,255,255,.85);outline-offset:3px;border-radius:2px;box-shadow:0 5px 18px rgba(75,37,29,.08)}
+.occasion-art-caption span{font-size:6px;letter-spacing:.25em;color:#81552d}
+.occasion-art-caption b{font:700 9px var(--sans);letter-spacing:.2em;color:#6c2c3d}
+.hero-artwork:after{content:"";position:absolute;inset:4% 6%;pointer-events:none;border:1px solid rgba(194,151,85,.24);border-radius:42% 42% 4% 4%}
+@media(max-width:900px){.hero-artwork{width:min(47vw,430px);height:390px}}
+@media(max-width:650px){.hero-artwork{width:100%;height:320px;max-width:365px}.hero-theme-svg{max-height:320px}.occasion-art-caption{bottom:16px;padding:5px 12px}.occasion-art-caption b{font-size:7px}}
