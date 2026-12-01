@@ -6,21 +6,17 @@
     node.textContent = message; node.classList.add('show');
     clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('show'), 3600);
   };
+  // Keep the starter gallery limited to the distinct photographs currently in assets/.
+  // Owners can add the full product catalogue and genuine photos from the secured panel.
   const defaultProducts = [
     {id:'cricket',name:'The Match Day Cake',category:'Celebration',detail:'A sporty surprise for the biggest fan.',image:'assets/cricket-cake.webp',tag:'Made for fans'},
     {id:'pokemon',name:'Character Wonderland',category:'Celebration',detail:'Bring their favourite characters to life.',image:'assets/pokemon-cake.webp',tag:'Kids favourite'},
     {id:'bossbaby',name:'Little Boss Celebration',category:'Celebration',detail:'A fun cake for a very special little one.',image:'assets/boss-baby-cake.webp',tag:'Custom theme'},
-    {id:'floral',name:'Blush Garden Cake',category:'Premium',detail:'Soft florals and delicate finishing.',image:'assets/pink-floral-cake.webp',tag:'Bestseller style'},
-    {id:'chocodrip',name:'Chocolate Drip Dream',category:'Premium',detail:'Rich chocolate, cream and a little drama.',image:'assets/chocolate-drip-tall.webp',tag:'Chocolate love'},
-    {id:'oreo',name:'Cookies & Cream',category:'Premium',detail:'A dreamy finish for cookie lovers.',image:'assets/oreo-drip-cake.webp',tag:'Crowd favourite'},
-    {id:'chocofan',name:'Midnight Chocolate',category:'Premium',detail:'A striking two-tone chocolate finish.',image:'assets/chocolate-fan-cake.webp',tag:'Elegant finish'},
-    {id:'floralname',name:'Floral Name Cake',category:'Celebration',detail:'A personal message with a floral finish.',image:'assets/floral-name-cake.webp',tag:'Personalised'},
+    {id:'floral',name:'Blush Garden Cake',category:'Premium',detail:'Soft florals and delicate finishing.',image:'assets/pink-floral-cake.webp',tag:'Floral finish'},
     {id:'creamdrip',name:'Choco Cream Drip',category:'Premium',detail:'Silky cream and rich chocolate drips.',image:'assets/choco-cream-drip.webp',tag:'Chocolate favourite'},
-    {id:'heartmessage',name:'Sweetheart Message Cake',category:'Celebration',detail:'A little message wrapped in sweetness.',image:'assets/heart-message-cake.webp',tag:'Made personal'},
-    {id:'cherry',name:'Cherry Cloud Cake',category:'Premium',detail:'Soft cream, cherries and delicate finishing.',image:'assets/white-cherry-cake.webp',tag:'Classic favourite'},
-    {id:'chipcake',name:'Chocolate Chip Cake',category:'Premium',detail:'A golden bake with chocolate in every bite.',image:'assets/chocolate-chip-cake.webp',tag:'Rich & lovely'},
-    {id:'yellowcream',name:'Golden Swirl Cake',category:'Premium',detail:'A celebration cake with a sunshine finish.',image:'assets/yellow-cream-cake.webp',tag:'Elegant classic'},
-    {id:'fruit',name:'Fresh Fruit Celebration',category:'Premium',detail:'A bright, fruity and feel-good favourite.',image:'assets/fresh-fruit-cake.webp',tag:'Fresh & lovely'}
+    {id:'brownies',name:'Chocolate Brownies',category:'Desserts & more',detail:'Rich chocolate treats for every little celebration.',image:'assets/brownies.webp',tag:'Chocolate lovers'},
+    {id:'dryfruit',name:'Dry Fruit Delights',category:'Desserts & more',detail:'A thoughtful sweet bite to share or gift.',image:'assets/dry-fruit-bites.webp',tag:'Giftable bites'},
+    {id:'hamper',name:'Celebration Hamper',category:'Desserts & more',detail:'A sweet little collection made for gifting.',image:'assets/celebration-hamper.webp',tag:'Thoughtful gifting'}
   ];
   const presets = [
     {id:'signature',label:'Signature / Everyday',eyebrow:'BAKED WITH LOVE · MADE FOR YOUR MOMENTS',title:'A little sweetness|goes a long way.',description:'Thoughtfully crafted cakes for the moments you’ll remember forever.',button:'Explore our cakes',image:'assets/pink-floral-cake.webp',background:'linear-gradient(110deg,#fff6eb,#ffedf1 55%,#f5d9e2)',accent:'#e92e83'},
@@ -196,59 +192,128 @@
     ctx.fillStyle = board; ctx.beginPath(); ctx.ellipse(baseX, 493, 226, 30, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#f9e8ca'; ctx.beginPath(); ctx.ellipse(baseX, 487, 206, 22, 0, 0, Math.PI * 2); ctx.fill();
 
+    const traceHeart = (x, top, width, height) => {
+      ctx.beginPath();
+      ctx.moveTo(x, top + height * .94);
+      ctx.bezierCurveTo(x - width * .16, top + height * .78, x - width * .50, top + height * .50, x - width * .50, top + height * .27);
+      ctx.bezierCurveTo(x - width * .50, top + height * .045, x - width * .20, top - height * .015, x, top + height * .19);
+      ctx.bezierCurveTo(x + width * .20, top - height * .015, x + width * .50, top + height * .045, x + width * .50, top + height * .27);
+      ctx.bezierCurveTo(x + width * .50, top + height * .50, x + width * .16, top + height * .78, x, top + height * .94);
+      ctx.closePath();
+    };
+
     const drawTier = (w, h, y) => {
       const x = baseX - w / 2;
       const body = ctx.createLinearGradient(x, y, x + w, y + h);
-      body.addColorStop(0, shade(baseColor, 13));
+      body.addColorStop(0, shade(baseColor, 15));
       body.addColorStop(.48, baseColor);
       body.addColorStop(1, sideColor);
-      ctx.fillStyle = body;
+
       if (isHeart) {
-        ctx.beginPath();
-        ctx.moveTo(baseX, y + h * .91);
-        ctx.bezierCurveTo(baseX - w * .10, y + h * .78, baseX - w * .56, y + h * .47, baseX - w * .50, y + h * .25);
-        ctx.bezierCurveTo(baseX - w * .43, y - h * .02, baseX - w * .08, y - h * .04, baseX, y + h * .18);
-        ctx.bezierCurveTo(baseX + w * .08, y - h * .04, baseX + w * .43, y - h * .02, baseX + w * .50, y + h * .25);
-        ctx.bezierCurveTo(baseX + w * .56, y + h * .47, baseX + w * .10, y + h * .78, baseX, y + h * .91);
-        ctx.closePath(); ctx.fill();
-      } else {
-        roundedRect(ctx, x, y, w, h, isSquare ? 10 : Math.min(24, h / 4));
-      }
-      if (finish === 'Fondant finish') {
-        ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2;
-        ctx.strokeRect(x + 12, y + 13, w - 24, h - 25);
-      } else if (finish === 'Whipped cream') {
-        ctx.fillStyle = 'rgba(255,250,245,.9)';
-        for (let k = 0; k < 9; k++) {
-          const px = x + 16 + k * (w - 32) / 8;
-          ctx.beginPath(); ctx.arc(px, y + 13, 6, 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (finish === 'Chocolate ganache') {
-        ctx.fillStyle = '#4b2a27';
-        for (let k = 0; k < 8; k++) {
-          const px = x + 22 + k * (w - 44) / 7;
-          const len = 18 + (k % 3) * 8;
-          ctx.beginPath(); ctx.moveTo(px - 8, y + 3); ctx.quadraticCurveTo(px, y + len, px + 8, y + 3); ctx.closePath(); ctx.fill();
-        }
-      } else {
-        ctx.strokeStyle = 'rgba(255,255,255,.30)'; ctx.lineWidth = 3;
-        for (let k = 0; k < 4; k++) {
-          ctx.beginPath(); ctx.moveTo(x + 9, y + 34 + k * 15);
-          ctx.bezierCurveTo(x + w * .25, y + 40 + k * 15, x + w * .65, y + 29 + k * 15, x + w - 9, y + 34 + k * 15);
+        // Heart cake footprint is taller than its side-wall depth: this keeps the
+        // two lobes and pointed base recognisable instead of drawing a flat blob.
+        const heartHeight = Math.min(w * .68, 265);
+        const heartTop = y + h * .5 - 25 - heartHeight * .5;
+
+        traceHeart(baseX, heartTop + 12, w, heartHeight);
+        ctx.fillStyle = shade(baseColor, -24);
+        ctx.fill();
+
+        traceHeart(baseX, heartTop, w, heartHeight);
+        ctx.fillStyle = body;
+        ctx.fill();
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = 'rgba(255,250,245,.92)';
+        ctx.stroke();
+
+        if (finish === 'Fondant finish') {
+          traceHeart(baseX, heartTop + 13, w * .83, heartHeight * .74);
+          ctx.strokeStyle = 'rgba(255,255,255,.78)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        } else if (finish === 'Whipped cream') {
+          ctx.fillStyle = '#fffaf5';
+          const pearls = [[-.32,.23],[-.23,.12],[-.12,.075],[0,.12],[.12,.075],[.23,.12],[.32,.23],[-.34,.43],[-.25,.57],[.25,.57],[.34,.43]];
+          pearls.forEach(([px,py]) => {
+            ctx.beginPath();
+            ctx.arc(baseX + w * px, heartTop + heartHeight * py, 5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (finish === 'Chocolate ganache') {
+          ctx.fillStyle = '#4b2a27';
+          [[-.34,.23],[-.22,.13],[.22,.13],[.34,.23]].forEach(([px,py],i) => {
+            const drip = 15 + (i % 2) * 10;
+            const dx = baseX + w * px, dy = heartTop + heartHeight * py;
+            ctx.beginPath();
+            ctx.moveTo(dx - 7, dy - 3);
+            ctx.quadraticCurveTo(dx, dy + drip, dx + 7, dy - 3);
+            ctx.closePath();
+            ctx.fill();
+          });
+        } else {
+          ctx.strokeStyle = 'rgba(255,255,255,.35)';
+          ctx.lineWidth = 2;
+          traceHeart(baseX, heartTop + 7, w * .90, heartHeight * .86);
           ctx.stroke();
         }
+
+        ctx.fillStyle = finish === 'Chocolate ganache' ? '#f9e3d4' : '#fff8f0';
+        [[-.36,.30],[-.40,.42],[-.30,.58],[-.15,.75],[0,.84],[.15,.75],[.30,.58],[.40,.42],[.36,.30]]
+          .forEach(([px,py]) => {
+            ctx.beginPath();
+            ctx.arc(baseX + w * px, heartTop + heartHeight * py, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+      } else {
+        ctx.fillStyle = body;
+        roundedRect(ctx, x, y, w, h, isSquare ? 10 : Math.min(24, h / 4));
+
+        if (finish === 'Fondant finish') {
+          ctx.strokeStyle = 'rgba(255,255,255,.7)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 12, y + 13, w - 24, h - 25);
+        } else if (finish === 'Whipped cream') {
+          ctx.fillStyle = 'rgba(255,250,245,.9)';
+          for (let k = 0; k < 9; k++) {
+            const px = x + 16 + k * (w - 32) / 8;
+            ctx.beginPath(); ctx.arc(px, y + 13, 6, 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (finish === 'Chocolate ganache') {
+          ctx.fillStyle = '#4b2a27';
+          for (let k = 0; k < 8; k++) {
+            const px = x + 22 + k * (w - 44) / 7;
+            const len = 18 + (k % 3) * 8;
+            ctx.beginPath(); ctx.moveTo(px - 8, y + 3);
+            ctx.quadraticCurveTo(px, y + len, px + 8, y + 3);
+            ctx.closePath(); ctx.fill();
+          }
+        } else {
+          ctx.strokeStyle = 'rgba(255,255,255,.30)';
+          ctx.lineWidth = 3;
+          for (let k = 0; k < 4; k++) {
+            ctx.beginPath(); ctx.moveTo(x + 9, y + 34 + k * 15);
+            ctx.bezierCurveTo(x + w * .25, y + 40 + k * 15, x + w * .65, y + 29 + k * 15, x + w - 9, y + 34 + k * 15);
+            ctx.stroke();
+          }
+        }
+
+        ctx.fillStyle = shade(baseColor, 24);
+        ctx.beginPath();
+        ctx.ellipse(baseX, y + 3, w / 2, Math.max(22, h * .20), 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = finish === 'Chocolate ganache' ? '#4b2a27' : '#fff9f4';
+        for (let k = 0; k < 13; k++) {
+          const a = Math.PI * (1 + k / 13);
+          const px = baseX + Math.cos(a) * (w / 2 - 14);
+          const py = y + Math.sin(a) * Math.max(18, h * .18);
+          ctx.beginPath(); ctx.arc(px, py, finish === 'Whipped cream' ? 4.5 : 3.1, 0, Math.PI * 2); ctx.fill();
+        }
       }
-      ctx.fillStyle = shade(baseColor, 24);
-      ctx.beginPath(); ctx.ellipse(baseX, y + 3, w / 2, Math.max(22, h * .20), 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = finish === 'Chocolate ganache' ? '#4b2a27' : '#fff9f4';
-      for (let k = 0; k < 13; k++) {
-        const a = Math.PI * (1 + k / 13);
-        const px = baseX + Math.cos(a) * (w / 2 - 14);
-        const py = y + Math.sin(a) * Math.max(18, h * .18);
-        ctx.beginPath(); ctx.arc(px, py, finish === 'Whipped cream' ? 4.5 : 3.1, 0, Math.PI * 2); ctx.fill();
-      }
+
       if (flavour.toLowerCase().includes('chocolate') || flavour === 'Black forest') {
-        ctx.fillStyle = 'rgba(74,38,31,.55)';
+        ctx.fillStyle = 'rgba(74,38,31,.42)';
         for (let k = 0; k < 7; k++) {
           const px = x + 25 + k * (w - 50) / 6;
           ctx.beginPath(); ctx.arc(px, y + h * .62, 2.5, 0, Math.PI * 2); ctx.fill();
