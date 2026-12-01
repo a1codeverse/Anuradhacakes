@@ -99,3 +99,34 @@
   .hero-orbit{width:260px;height:260px}
   .occasion-poster.theme-poster{border-radius:18px}
 }
+
+
+/* Rich but elegant seasonal motion for the homepage slider */
+.hero{isolation:isolate}
+.hero-background{background-size:180% 180%;animation:heroGlowDrift 14s ease-in-out infinite alternate}
+.hero-artwork{transform-style:preserve-3d}
+.hero-artwork .hero-theme-svg{transform-origin:50% 52%;animation:heroArtFloat 6s ease-in-out infinite}
+.hero-artwork .theme-art-svg{transform-origin:center;animation:heroArtFloat 6s ease-in-out infinite}
+.hero.is-special-slide{background:linear-gradient(115deg,#fff4e3 0%,#f4e0d8 48%,#e8d4df 100%)}
+.hero.is-special-slide .hero-background{background:radial-gradient(ellipse at 76% 45%,rgba(224,166,92,.30),transparent 43%),radial-gradient(ellipse at 82% 66%,rgba(160,72,86,.13),transparent 54%);background-size:180% 180%;animation:heroFestivalGlow 8s ease-in-out infinite alternate}
+.hero.is-special-slide .hero-copy .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(174,123,69,.42);background:rgba(255,250,240,.72);border-radius:30px;box-shadow:0 8px 24px rgba(130,76,42,.07);letter-spacing:.16em}
+.hero.is-special-slide .hero-copy .eyebrow:before{content:'✦';color:#c18b45;font-size:12px;animation:heroStarPulse 1.8s ease-in-out infinite}
+.hero.is-special-slide .hero-artwork{filter:drop-shadow(0 26px 38px rgba(91,45,37,.13))}
+.hero.is-special-slide .hero-theme-svg{animation:heroFestivalArt 5.5s ease-in-out infinite}
+.hero.is-special-slide .hero-orbit{background:radial-gradient(circle,#fffdf5 0%,#f2dec0 68%,#e6c9c6 100%);animation:heroOrbitPulse 5s ease-in-out infinite}
+.hero.slide-transition .hero-copy{animation:heroTextReveal .78s cubic-bezier(.2,.7,.2,1) both}
+.hero.slide-transition .hero-artwork{animation:heroArtworkReveal .95s cubic-bezier(.2,.7,.2,1) both}
+.hero-dots button{transition:width .3s ease,transform .3s ease,background .3s ease}
+.hero-dots button.active{transform:scale(1.05)}
+@keyframes heroGlowDrift{from{background-position:0% 45%}to{background-position:100% 55%}}
+@keyframes heroFestivalGlow{from{background-position:0% 35%}to{background-position:100% 65%}}
+@keyframes heroArtFloat{0%,100%{transform:translateY(0) rotate(-.35deg)}50%{transform:translateY(-8px) rotate(.35deg)}}
+@keyframes heroFestivalArt{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-11px) scale(1.015)}}
+@keyframes heroStarPulse{0%,100%{opacity:.55;transform:scale(.85) rotate(-12deg)}50%{opacity:1;transform:scale(1.18) rotate(12deg)}}
+@keyframes heroOrbitPulse{0%,100%{transform:scale(1);box-shadow:0 24px 70px rgba(89,46,39,.09)}50%{transform:scale(1.035);box-shadow:0 30px 80px rgba(142,83,54,.15)}}
+@keyframes heroTextReveal{from{opacity:0;transform:translateY(23px);filter:blur(5px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes heroArtworkReveal{from{opacity:0;transform:translateY(22px) scale(.94) rotate(1deg);filter:blur(7px)}to{opacity:1;transform:translateY(0) scale(1) rotate(0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){
+  .hero-background,.hero-artwork .theme-art-svg,.hero-artwork .hero-theme-svg,.hero.is-special-slide .hero-orbit,.hero.is-special-slide .hero-theme-svg{animation:none!important}
+  .hero.slide-transition .hero-copy,.hero.slide-transition .hero-artwork{animation:none!important}
+}
