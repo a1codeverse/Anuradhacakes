@@ -5,7 +5,7 @@ A responsive bakery storefront built around the supplied logo and cake photograp
 ## Included
 
 - Responsive public website for phones, tablets and desktop browsers.
-- Homepage sliding banner with 25 ready-made occasion themes: Signature, Valentine Week, Christmas, New Year, Diwali, Holi, Raksha Bandhan, Eid, Birthday, Anniversary, Wedding, Baby Shower, Graduation, Mother's Day, Father's Day, Teacher's Day, Friendship Day, Kids' Birthday, Corporate & Events, Thank You, Get Well Soon, Engagement, Seasonal Special, Gifting and Just Because.
+- Homepage banner studio with 25 ready-made occasion themes. The owner selects one live homepage theme at a time; all other themes remain saved as options. Signature, Valentine Week, Christmas, New Year, Diwali, Holi, Raksha Bandhan, Eid, Birthday, Anniversary, Wedding, Baby Shower, Graduation, Mother's Day, Father's Day, Teacher's Day, Friendship Day, Kids' Birthday, Corporate & Events, Thank You, Get Well Soon, Engagement, Seasonal Special, Gifting and Just Because.
 - Two main shopping areas: Cakes and Desserts & more. Cakes are presented as Celebration, Premium and Customise your cake.
 - Cake customiser with live illustrative preview: flavour, size, shape, tiers, finish, occasion, colour and message.
 - Customer order summary prefilled into WhatsApp. The cake preview can be downloaded as a PNG and attached by the customer in the WhatsApp chat.
@@ -84,4 +84,4 @@ A normal WhatsApp click-to-chat link can prefill the detailed order text but can
 - `admin.html`, `admin.css`, `admin.js` — owner control panel.
 - `supabase-config.js` — public project configuration placeholders.
 - `supabase-schema.sql` — database tables, RLS and storage policies.
-- `assets/` — supplied logo and 19 cake/dessert photographs, optimised as WebP.
+- `assets/` — supplied logo and available bakery images. Some legacy product references use the closest available starter image until the owner replaces them with the actual product photo through the owner panel.

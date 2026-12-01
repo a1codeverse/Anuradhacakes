@@ -51,7 +51,7 @@
   }
   function renderStats(){$('#statProducts').textContent=cache.products.length;$('#statBlogs').textContent=cache.blogs.length;$('#statBanners').textContent=cache.banners.length;$('#statSeasonal').textContent=cache.seasonal.length;}
   function itemHTML(item,type){
-    const image=item.image_url||'assets/logo.webp';const active=type==='products'?(item.is_active?'Live':'Hidden'):type==='blogs'?(item.is_published?'Published':'Draft'):item.is_active===false?'Paused':'Live';
+    const image=item.image_url||'assets/logo.webp';const active=type==='products'?(item.is_active?'Live':'Hidden'):type==='blogs'?(item.is_published?'Published':'Draft'):type==='banners'?(item.is_active?'LIVE · SELECTED':'Saved option'):item.is_active===false?'Paused':'Live';
     const title=item.name||item.title||item.label||'Untitled';const sub=type==='products'?`${item.category||''} · ${active}`:type==='blogs'?`${item.category||'Blog'} · ${active}`:`${item.theme||item.description||''} · ${active}`;
     return `<article class="content-item"><img src="${escape(image)}" alt=""><div class="item-info"><b>${escape(title)}</b><small>${escape(sub)}</small></div><div class="item-actions"><button data-edit="${type}" data-id="${item.id}">Edit</button><button class="danger" data-delete="${type}" data-id="${item.id}">Delete</button></div></article>`;
   }
@@ -79,7 +79,25 @@
     window.scrollTo({top:$('#dashboard').offsetTop-20,behavior:'smooth'});
   }
   function resetForm(form,button){form.reset();const id=form.querySelector('input[type=hidden]');if(id)id.value='';if(button)button.classList.add('hidden');}
-  function setPreset(id){const p=presetData.find(x=>x[0]===id);if(!p)return;resetForm($('#bannerForm'),$('#cancelBanner'));$('#bannerLabel').value=p[1];$('#bannerEyebrow').value=p[2];$('#bannerTitle').value=p[3];$('#bannerDescription').value=p[4];$('#bannerButton').value=p[5];$('#bannerLink').value='#cakes';$('#bannerTheme').value=id;$('#bannerActive').checked=true;$('#bannerOrder').value=cache.banners.length*10+10;$('#bannerForm').scrollIntoView({behavior:'smooth',block:'center'});}
+  function setPreset(id) {
+    const p = presetData.find(x => x[0] === id);
+    if (!p) return;
+    resetForm($('#bannerForm'), $('#cancelBanner'));
+    // If this theme already exists, edit that saved theme instead of making duplicates.
+    const existing = cache.banners.find(b => b.theme === id);
+    $('#bannerId').value = existing?.id || '';
+    $('#bannerLabel').value = p[1];
+    $('#bannerEyebrow').value = p[2];
+    $('#bannerTitle').value = p[3];
+    $('#bannerDescription').value = p[4];
+    $('#bannerButton').value = p[5];
+    $('#bannerLink').value = '#cakes';
+    $('#bannerTheme').value = id;
+    $('#bannerActive').checked = true;
+    $('#bannerOrder').value = existing?.sort_order || 10;
+    if (existing) $('#cancelBanner').classList.remove('hidden');
+    $('#bannerForm').scrollIntoView({behavior:'smooth', block:'center'});
+  }
   async function init(){
     if(!ready){showSetup();return;}
     $('#bannerTheme').innerHTML=themes.map(t=>`<option value="${t[0]}">${escape(t[1])}</option>`).join('');
@@ -98,7 +116,47 @@
   }
   async function login(e){e.preventDefault();$('#loginError').textContent='';const email=$('#loginEmail').value.trim(),password=$('#loginPassword').value;const {data,error}=await db.auth.signInWithPassword({email,password});if(error){$('#loginError').textContent=error.message;return;}try{currentUser=data.user;await ownerCheck(currentUser);showDashboard();await fetchAll();toast('Welcome to your owner studio.');}catch(err){await db.auth.signOut();currentUser=null;$('#loginError').textContent=err.message;}}
   async function saveProduct(e){e.preventDefault();try{let image_url=null;const file=$('#productImage').files[0];if(file)image_url=await uploadImage(file,'products');const id=$('#productId').value;const old=cache.products.find(p=>String(p.id)===id);const data={name:$('#productName').value.trim(),category:$('#productCategory').value,detail:$('#productDetail').value.trim(),tag:$('#productTag').value.trim(),sort_order:Number($('#productOrder').value)||10,is_active:true};if(image_url)data.image_url=image_url;else if(old?.image_url)data.image_url=old.image_url;await save('products',data,id);resetForm($('#productForm'),$('#cancelProduct'));}catch(err){toast(err.message);}}
-  async function saveBanner(e){e.preventDefault();try{let image_url=null;const file=$('#bannerImage').files[0];if(file)image_url=await uploadImage(file,'banners');const id=$('#bannerId').value;const old=cache.banners.find(p=>String(p.id)===id);const theme=$('#bannerTheme').value;const themeInfo=themes.find(t=>t[0]===theme);const data={label:$('#bannerLabel').value.trim(),eyebrow:$('#bannerEyebrow').value.trim(),title:$('#bannerTitle').value.trim(),description:$('#bannerDescription').value.trim(),button_text:$('#bannerButton').value.trim(),button_link:$('#bannerLink').value.trim()||'#cakes',theme,background:`linear-gradient(110deg,${themeInfo?.[2]||'#fff6eb'},#ffedf1 55%,#f5d9e2)`,sort_order:Number($('#bannerOrder').value)||10,is_active:$('#bannerActive').checked};if(image_url)data.image_url=image_url;else if(old?.image_url)data.image_url=old.image_url;else{const p=presetData.find(x=>x[0]===theme);if(p)data.image_url=p[6];}await save('banners',data,id);resetForm($('#bannerForm'),$('#cancelBanner'));}catch(err){toast(err.message);}}
+  async function saveBanner(e) {
+    e.preventDefault();
+    try {
+      let image_url = null;
+      const file = $('#bannerImage').files[0];
+      if (file) image_url = await uploadImage(file, 'banners');
+      const id = $('#bannerId').value;
+      const old = cache.banners.find(p => String(p.id) === id);
+      const theme = $('#bannerTheme').value;
+      const themeInfo = themes.find(t => t[0] === theme);
+      const isActive = $('#bannerActive').checked;
+      const data = {
+        label: $('#bannerLabel').value.trim(),
+        eyebrow: $('#bannerEyebrow').value.trim(),
+        title: $('#bannerTitle').value.trim(),
+        description: $('#bannerDescription').value.trim(),
+        button_text: $('#bannerButton').value.trim(),
+        button_link: $('#bannerLink').value.trim() || '#cakes',
+        theme,
+        background: `linear-gradient(110deg,${themeInfo?.[2] || '#fff6eb'},#ffedf1 55%,#f5d9e2)`,
+        sort_order: Number($('#bannerOrder').value) || 10,
+        is_active: isActive
+      };
+      if (image_url) data.image_url = image_url;
+      else if (old?.image_url) data.image_url = old.image_url;
+      else {
+        const preset = presetData.find(x => x[0] === theme);
+        if (preset) data.image_url = preset[6];
+      }
+
+      // Only one banner is live at a time. All remaining themes stay saved as options.
+      if (isActive) {
+        const {error} = await db.from('banners').update({is_active:false}).eq('is_active', true);
+        checkError(error);
+      }
+      await save('banners', data, id);
+      resetForm($('#bannerForm'), $('#cancelBanner'));
+    } catch (err) {
+      toast(err.message);
+    }
+  }
   async function saveSeasonal(e){e.preventDefault();try{const id=$('#seasonalId').value;const file=$('#seasonalImage').files[0];let image_url=file?await uploadImage(file,'seasonal'):null;const old=cache.seasonal.find(p=>String(p.id)===id);const theme=$('#seasonalTheme').value;const themeInfo=themes.find(t=>t[0]===theme);const data={title:$('#seasonalTitle').value.trim(),description:$('#seasonalDesc').value.trim(),theme,background:`linear-gradient(110deg,${themeInfo?.[2]||'#fff6eb'},#ffedf1 55%,#f5d9e2)`,sort_order:Number($('#seasonalOrder').value)||10,is_active:$('#seasonalActive').checked};if(image_url)data.image_url=image_url;else if(old?.image_url)data.image_url=old.image_url;await save('seasonal_collections',data,id);resetForm($('#seasonalForm'),$('#cancelSeasonal'));}catch(err){toast(err.message);}}
   async function saveBlog(e){e.preventDefault();try{let image_url=null;const file=$('#blogImage').files[0];if(file)image_url=await uploadImage(file,'blogs');const id=$('#blogId').value;const old=cache.blogs.find(p=>String(p.id)===id);const data={title:$('#blogTitle').value.trim(),category:$('#blogCategory').value.trim(),excerpt:$('#blogExcerpt').value.trim(),body:$('#blogBody').value.trim(),is_published:$('#blogPublished').checked,date_label:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};if(image_url)data.image_url=image_url;else if(old?.image_url)data.image_url=old.image_url;await save('blog_posts',data,id);resetForm($('#blogForm'),$('#cancelBlog'));}catch(err){toast(err.message);}}
   async function saveSettings(e){e.preventDefault();try{const data={id:'main',tagline:$('#settingTagline').value.trim(),jabalpur_address:$('#settingJabalpur').value.trim(),indore_address:$('#settingIndore').value.trim(),whatsapp_number:$('#settingWhatsapp').value.replace(/\D/g,''),contact_email:$('#settingEmail').value.trim(),offer_text:$('#settingOffer').value.trim(),updated_at:new Date().toISOString()};const {error}=await db.from('site_settings').upsert(data,{onConflict:'id'});checkError(error);toast('Website details updated.');await fetchAll();}catch(err){toast(err.message);}}
