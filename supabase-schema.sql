@@ -247,7 +247,7 @@ begin
   end if;
   if not exists (select 1 from public.banners where banner_group='evergreen' and slot_key='customcake') then
     insert into public.banners (label,eyebrow,title,description,button_text,button_link,theme,background,image_url,banner_group,slot_key,sort_order,is_active)
-    values ('Custom Cake Studio','YOUR IDEA, OUR ICING','Dream it.|We’ll bake it.','Design a cake that feels truly yours, from flavour to the smallest finishing detail.','Create your cake','#customize','customcake','linear-gradient(110deg,#fff2e9,#e9c8b5 55%,#f8e4d8)','assets/pink-floral-cake.webp','evergreen','customcake',30,true);
+    values ('Custom Cake Studio','YOUR IDEA, OUR ICING','Dream it.|We’ll bake it.','Design a cake that feels truly yours, from flavour to the smallest finishing detail.','Create your cake','#customize','customcake','linear-gradient(110deg,#fff2e9,#e9c8b5 55%,#f8e4d8)','assets/heart-message-cake.webp','evergreen','customcake',30,true);
   end if;
   if not exists (select 1 from public.banners where banner_group='evergreen' and slot_key='cakes') then
     insert into public.banners (label,eyebrow,title,description,button_text,button_link,theme,background,image_url,banner_group,slot_key,sort_order,is_active)
