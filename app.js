@@ -98,7 +98,7 @@
   function resetSlideTimer() {
     clearInterval(slideTimer);
     if (banners.length < 2) return;
-    slideTimer = setInterval(() => { slideIndex = (slideIndex + 1) % banners.length; renderBanners(); }, 6500);
+    slideTimer = setInterval(() => { slideIndex = (slideIndex + 1) % banners.length; renderBanners(); }, 5000);
   }
   function renderSeasonal() {
     $('#seasonalChips').innerHTML = seasonal.map(s => `<span>${escapeHtml(typeof s === 'string' ? s : s.title)}</span>`).join('');
@@ -385,7 +385,10 @@
       if(demo.tagline){$('#brandTagline').textContent=demo.tagline;$('#footerTagline').textContent=demo.tagline;}
       if(demo.offer){$('#announcementText').textContent=demo.offer;}
       if(Array.isArray(demo.banners)&&demo.banners.length){
-        banners=demo.banners.map(slide=>{
+        const ordered=[...demo.banners];
+        const preferred=demo.selectedTheme||demo.theme||ordered[0].theme;
+        ordered.sort((a,b)=>(a.theme===preferred?-1:0)-(b.theme===preferred?-1:0));
+        banners=ordered.map(slide=>{
           const p=presets.find(x=>x.id===slide.theme)||presets[0];
           return {...p,title:slide.title||p.title,description:slide.description||p.description,image:slide.bannerImage||slide.image||p.image};
         });
