@@ -107,3 +107,19 @@
 @media(max-width:900px){.demo-core-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:750px){.demo-core-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.special-banner-layout{grid-template-columns:1fr}.special-banner-preview{max-width:420px}.demo-core-card b{font-size:12px}}
 @media(max-width:430px){.demo-core-grid{gap:8px}.demo-core-card{padding:7px}.demo-core-card.is-selected{padding:6px}.demo-core-card b{font-size:11px}}
+
+
+/* Visual permanent-photo and Indian-festival art gallery in the secure owner studio */
+.preset-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.preset-button{min-width:0;min-height:0;padding:9px;display:flex;flex-direction:column;gap:7px;border-radius:7px;transition:transform .2s,box-shadow .2s}
+.preset-button:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(96,48,43,.09)}
+.preset-thumb{width:100%;aspect-ratio:16/10;overflow:hidden;display:grid;place-items:center;border:1px solid rgba(183,143,87,.25);border-radius:4px;background:#fbf2e8}
+.preset-thumb img{width:100%;height:100%;object-fit:contain;padding:5px}
+.preset-thumb .preset-theme-art{width:100%;height:100%;display:block}
+.preset-button b{font:600 12px/1.25 var(--serif);color:var(--wine)}
+.preset-button small{font-size:7px;line-height:1.4;letter-spacing:.08em;color:#9b7a56;margin:0}
+.preset-core{background:linear-gradient(155deg,#fffefa,#f5e7d9);border-color:#d7b27a}
+.preset-festival{background:linear-gradient(155deg,#fffefa,#f4e8e0)}
+.demo-core-art img{width:100%;height:100%;object-fit:contain;padding:5px;background:radial-gradient(ellipse,#fff 0%,#f4e5dc 85%)}
+@media(max-width:900px){.preset-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:750px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.preset-button b{font-size:11px}}
