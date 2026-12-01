@@ -31,7 +31,6 @@
     {id:'anniversary',label:'Anniversary',eyebrow:'CELEBRATE THE LITTLE FOREVER',title:'Love looks|good in layers.',description:'Mark another beautiful year with a cake made just for two.',button:'Create an anniversary cake',image:'assets/floral-name-cake.webp',background:'linear-gradient(110deg,#fff3ed,#f4dfd9 55%,#eac8d4)',accent:'#b75a74'},
     {id:'wedding',label:'Wedding',eyebrow:'FOR THE DAY THAT BECOMES YOUR STORY',title:'A sweet start|to forever.',description:'Elegant centrepieces and thoughtful dessert tables for your special day.',button:'Plan your wedding cake',image:'assets/pink-floral-cake.webp',background:'linear-gradient(110deg,#fff8ed,#f6e7dc 55%,#ecd5df)',accent:'#b78b64'},
     {id:'baby',label:'Baby Shower',eyebrow:'A LITTLE ONE, A WHOLE LOT OF LOVE',title:'Tiny toes,|sweet beginnings.',description:'Soft colours and thoughtful details for a day full of happy tears.',button:'Explore baby shower cakes',image:'assets/boss-baby-cake.webp',background:'linear-gradient(110deg,#eef5f6,#f7e7ee 55%,#e5e3f2)',accent:'#91b8cb'},
-    {id:'graduation',label:'Graduation',eyebrow:'THE SWEET TASTE OF A BIG ACHIEVEMENT',title:'You did it.|Now have cake.',description:'Celebrate the hard work, the late nights and the next big chapter.',button:'Celebrate your milestone',image:'assets/chocolate-fan-cake.webp',background:'linear-gradient(110deg,#f8f1e9,#e7e6ef 55%,#d6dce9)',accent:'#9b7bba'},
     {id:'mothers',label:'Mother’s Day',eyebrow:'FOR THE ONE WHO MAKES IT ALL SWEETER',title:'A little thank you,|layered with love.',description:'A thoughtful cake for the person who makes every day feel like home.',button:'Make her day sweeter',image:'assets/pink-floral-cake.webp',background:'linear-gradient(110deg,#fff2ec,#f7dce6 55%,#ead5e4)',accent:'#df7e9d'},
     {id:'fathers',label:'Father’s Day',eyebrow:'FOR OUR EVERYDAY HEROES',title:'A big slice|of appreciation.',description:'Celebrate dad with a flavour and a design he’ll love.',button:'Find his favourite',image:'assets/chocolate-drip-tall.webp',background:'linear-gradient(110deg,#f3f1e9,#e6e0d7 55%,#d7dce3)',accent:'#988171'},
     {id:'teachers',label:'Teacher’s Day',eyebrow:'A SWEET THANK YOU TO THE ONES WHO GUIDE US',title:'For the ones|who inspire.',description:'A little appreciation, made extra special with cake.',button:'Send a sweet thank you',image:'assets/yellow-cream-cake.webp',background:'linear-gradient(110deg,#fff7e8,#f0e7d4 55%,#e7d9df)',accent:'#c89a4e'},
@@ -39,13 +38,17 @@
     {id:'babybirthday',label:'Kids’ Birthday',eyebrow:'BIG IMAGINATIONS DESERVE BIG CAKES',title:'Their favourite|world, in frosting.',description:'Characters, colours and playful details — made for little smiles.',button:'Create a theme cake',image:'assets/pokemon-cake.webp',background:'linear-gradient(110deg,#eff8fb,#fae5ee 50%,#f9edcf)',accent:'#e5a23e'},
     {id:'corporate',label:'Corporate & Events',eyebrow:'MAKE YOUR NEXT GATHERING MEMORABLE',title:'A little treat|for the whole team.',description:'Thoughtful cakes and dessert spreads for launches, milestones and office moments.',button:'Plan an event order',image:'assets/chocolate-fan-cake.webp',background:'linear-gradient(110deg,#f5f0e8,#e8e2df 55%,#d8d9e2)',accent:'#9b7d75'},
     {id:'thankyou',label:'Thank You',eyebrow:'SMALL GESTURE, BIG HEART',title:'Say thank you|the sweetest way.',description:'A delicious little reminder that someone is appreciated.',button:'Send a sweet surprise',image:'assets/white-cherry-cake.webp',background:'linear-gradient(110deg,#fff6ed,#f7e0dc 55%,#e9dbe5)',accent:'#cb7890'},
-    {id:'getwell',label:'Get Well Soon',eyebrow:'SENDING A LITTLE EXTRA COMFORT',title:'A sweet wish|for brighter days.',description:'A warm, thoughtful treat to help someone feel loved.',button:'Send a little care',image:'assets/dry-fruit-tea-cake.webp',background:'linear-gradient(110deg,#f0f7ee,#f6e8e0 55%,#dce9e1)',accent:'#8baf90'},
     {id:'engagement',label:'Engagement',eyebrow:'A NEW CHAPTER TO CELEBRATE',title:'The sweetest|“yes” ever.',description:'Celebrate the promise, the ring and the beginning of forever.',button:'Celebrate the yes',image:'assets/floral-name-cake.webp',background:'linear-gradient(110deg,#fff5ee,#f3dfe9 55%,#e6d8e8)',accent:'#c37b9a'},
     {id:'seasonal',label:'Seasonal Special',eyebrow:'LIMITED EDITION · FRESHLY MADE',title:'A little magic|in every season.',description:'Discover new flavours and limited-edition creations through the year.',button:'Explore this season',image:'assets/fresh-fruit-cake.webp',background:'linear-gradient(110deg,#fff7e7,#f5e5db 55%,#e5e6d7)',accent:'#bc9861'},
     {id:'gifting',label:'Gifting',eyebrow:'WRAPPED UP WITH A LITTLE LOVE',title:'Send someone|a sweet surprise.',description:'Thoughtful cakes and dessert boxes for the people who matter.',button:'Explore gifting',image:'assets/celebration-hamper.webp',background:'linear-gradient(110deg,#fff6ef,#f4dfe1 55%,#e7d8d1)',accent:'#c98a71'},
     {id:'justbecause',label:'Just Because',eyebrow:'NO BIG REASON NEEDED',title:'Make an ordinary|day delicious.',description:'A little treat just because you can. That’s reason enough.',button:'Pick a sweet treat',image:'assets/brownies.webp',background:'linear-gradient(110deg,#fff8ec,#f1e3dc 55%,#ead5e5)',accent:'#bd887c'}
   ];
 
+  const bannerArt = {
+    signature:'✧',valentine:'♥',christmas:'❄',newyear:'✦',diwali:'🪔',holi:'✿',rakhi:'∞',eid:'☾',
+    birthday:'✺',anniversary:'♡',wedding:'❀',baby:'☁',mothers:'🌷',fathers:'★',teachers:'✎',
+    friendship:'✿',babybirthday:'☆',corporate:'◈',thankyou:'✉',engagement:'◇',seasonal:'❋',gifting:'♧',justbecause:'☼'
+  };
   let products = [...defaultProducts];
   let activeFilter = 'all';
   let slideIndex = 0;
@@ -83,8 +86,15 @@
     $('#heroButton').textContent = b.button || 'Explore our cakes';
     $('#heroButton').href = b.link || '#cakes';
     $('#heroBackground').style.background = b.background || 'linear-gradient(110deg,#fff6eb,#ffedf1 55%,#f5d9e2)';
-    $('#heroProduct').src = b.image || 'assets/pink-floral-cake.webp';
-    $('#heroProduct').alt = b.label || 'Featured cake';
+    const occasion=b.id||b.theme||'signature';
+    const mark=bannerArt[occasion]||'✧';
+    const isCustomArtwork=Boolean(b.image && /^(https?:|data:)/.test(b.image));
+    const artwork=$('#heroArtwork');
+    if(artwork){
+      artwork.innerHTML=isCustomArtwork
+        ? `<div class="occasion-poster custom-art-poster"><img src="${escapeAttr(b.image)}" alt="${escapeAttr(b.label||'Occasion artwork')}"><div class="poster-overlay"><span>ANURADHA'S CAKES</span><b>${escapeHtml((b.label||'SPECIAL OCCASION').toUpperCase())}</b></div></div>`
+        : `<div class="occasion-poster poster-${escapeAttr(occasion)}" style="--poster-bg:${escapeAttr(b.background||'linear-gradient(145deg,#fff1f4,#ead9e7)')};--poster-accent:${escapeAttr(b.accent||'#a32b50')}"><span class="poster-corner poster-corner-one">✦</span><span class="poster-corner poster-corner-two">✧</span><div class="poster-topline">ANURADHA'S CAKES <i>·</i> OCCASION EDITION</div><div class="poster-frame"><div class="poster-mark">${mark}</div><div class="poster-label">${escapeHtml((b.label||'SPECIAL OCCASION').toUpperCase())}</div><div class="poster-rule"></div><div class="poster-tagline">MADE FOR YOUR<br><em>sweetest moments</em></div></div><div class="poster-bottomline"><span>CELEBRATE BEAUTIFULLY</span><b>✦</b><span>HANDCRAFTED WITH LOVE</span></div></div>`;
+    }
     const controls = $('.hero-controls');
     if (controls) controls.hidden = banners.length < 2;
     $('#heroCounter').textContent = banners.length > 1
@@ -390,7 +400,7 @@
         ordered.sort((a,b)=>(a.theme===preferred?-1:0)-(b.theme===preferred?-1:0));
         banners=ordered.map(slide=>{
           const p=presets.find(x=>x.id===slide.theme)||presets[0];
-          return {...p,title:slide.title||p.title,description:slide.description||p.description,image:slide.bannerImage||slide.image||p.image};
+          return {...p,title:slide.title||p.title,description:slide.description||p.description,image:slide.bannerImage||((slide.image&&(/^(https?:|data:)/).test(slide.image))?slide.image:'')};
         });
         slideIndex=0;
       } else if(demo.theme){
