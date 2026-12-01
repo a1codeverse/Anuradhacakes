@@ -71,7 +71,7 @@
   function saveDemo(d){localStorage.setItem(DEMO_KEY,JSON.stringify(d));}
   function showDemoPanel(){
     $('#setupCard').classList.add('hidden');$('#loginCard').classList.add('hidden');$('#dashboard').classList.remove('hidden');
-    const CORE_IDS=['birthday','anniversary','customcake','cakes','signature'];
+    const CORE_IDS=['anniversary','customcake','cakes','signature'];
     const getPreset=id=>presetData.find(p=>p[0]===id);
     const makeSlide=(id,saved={})=>{
       const p=getPreset(id);
@@ -95,7 +95,7 @@
     }
     state.bannerSystemVersion=1;
     saveDemo(state);
-    let selectedCore='birthday';
+    let selectedCore='anniversary';
     const specialOptions=presetData.filter(p=>!CORE_IDS.includes(p[0]));
     const isSpecialActive=sp=>{
       if(!sp||!sp.enabled)return false;
@@ -119,13 +119,13 @@
       const core=state.evergreenBanners.find(x=>x.theme===selectedCore)||makeSlide(selectedCore);
       const cp=getPreset(selectedCore);
       const sp=state.specialBanner||{theme:'newyear',enabled:false};
-      const activeCount=5+(isSpecialActive(sp)?1:0);
+      const activeCount=4+(isSpecialActive(sp)?1:0);
       $('#signedInAs').textContent='DEMO PREVIEW · Same browser only · Not connected to live database';
       $('#dashboard').innerHTML=`
-        <div class="demo-top"><div><p class="eyebrow">ANURADHA'S CAKES · OWNER STUDIO</p><h1>Make your website <em>beautiful.</em></h1><p class="muted">Five always-on homepage slides, plus one seasonal feature that takes the first position.</p></div><button id="demoReset" class="ghost-btn">Reset demo</button></div>
+        <div class="demo-top"><div><p class="eyebrow">ANURADHA'S CAKES · OWNER STUDIO</p><h1>Make your website <em>beautiful.</em></h1><p class="muted">Four always-on homepage slides, plus one seasonal feature that takes the first position.</p></div><button id="demoReset" class="ghost-btn">Reset demo</button></div>
         <div class="demo-warning"><strong>Demo mode</strong><span>Changes save in this browser only. This is for the client preview; connect Supabase later for shared live updates.</span></div>
         <section class="demo-section">
-          <div class="demo-section-head"><div><p class="eyebrow">ALWAYS-ON HOMEPAGE ROTATION</p><h2>Five permanent banners</h2><p class="muted">These five slides stay in the rotation all year. Choose a card to edit its message and optional artwork.</p></div><span class="demo-count">05 PERMANENT SLIDES</span></div>
+          <div class="demo-section-head"><div><p class="eyebrow">ALWAYS-ON HOMEPAGE ROTATION</p><h2>Four permanent banners</h2><p class="muted">These four slides stay in the rotation all year. Choose a card to edit its message and optional artwork.</p></div><span class="demo-count">04 PERMANENT SLIDES</span></div>
           <div class="demo-core-grid">${CORE_IDS.map(id=>{
             const p=getPreset(id),selected=selectedCore===id;
             return `<button type="button" class="demo-core-card ${selected?'is-selected':''}" data-core-theme="${id}">
@@ -147,7 +147,7 @@
           </div>
         </section>
         <section class="demo-section special-banner-section">
-          <div class="demo-section-head"><div><p class="eyebrow">FESTIVAL & LIMITED-TIME FEATURE</p><h2>Special occasion banner</h2><p class="muted">Only one special banner is featured at a time. When enabled and within its date range, it appears before all five permanent slides.</p></div><span class="demo-count">${isSpecialActive(sp)?'01 · FIRST IN SLIDER':'READY TO SCHEDULE'}</span></div>
+          <div class="demo-section-head"><div><p class="eyebrow">FESTIVAL & LIMITED-TIME FEATURE</p><h2>Special occasion banner</h2><p class="muted">Only one special banner is featured at a time. When enabled and within its date range, it appears before all four permanent slides.</p></div><span class="demo-count">${isSpecialActive(sp)?'01 · FIRST IN SLIDER':'READY TO SCHEDULE'}</span></div>
           <div class="special-banner-layout">
             <div class="special-banner-fields">
               <label>Choose festival or occasion<select id="demoSpecialTheme">${specialOptions.map(p=>`<option value="${p[0]}" ${sp.theme===p[0]?'selected':''}>${escape(p[1])}</option>`).join('')}</select></label>
@@ -199,7 +199,7 @@
         }catch(err){toast(err.message);}
       };
       $('#demoSaveBrand').onclick=()=>{const x=readDemo();x.tagline=$('#demoTagline').value;x.offer=$('#demoOffer').value;saveDemo(x);toast('Brand details saved for this browser. Refresh website preview.');};
-      $('#demoReset').onclick=()=>{localStorage.removeItem(DEMO_KEY);state={};selectedCore='birthday';draw();toast('Banner demo restored to the five permanent slides.');};
+      $('#demoReset').onclick=()=>{localStorage.removeItem(DEMO_KEY);state={};selectedCore='anniversary';draw();toast('Banner demo restored to the four permanent slides.');};
     };
     draw();
   }
@@ -219,8 +219,10 @@
     const image=item.image_url||'assets/logo.webp';
     const active=type==='products'?(item.is_active?'Live':'Hidden'):type==='blogs'?(item.is_published?'Published':'Draft'):type==='banners'?(item.is_active?'LIVE · SELECTED':'Saved option'):item.is_active===false?'Paused':'Live';
     const title=item.name||item.title||item.label||'Untitled';
-    const locked=type==='banners'&&(item.banner_group==='evergreen'||['birthday','anniversary','customcake','cakes','signature'].includes(item.theme));
-    const sub=type==='products'?`${item.category||''} · ${active}`:type==='blogs'?`${item.category||'Blog'} · ${active}`:type==='banners'?`${item.banner_group==='evergreen'?'PERMANENT · '+(item.slot_key||item.theme):'SPECIAL OCCASION'} · ${active}`:`${item.theme||item.description||''} · ${active}`;
+    const permanentSlot=['anniversary','customcake','cakes','signature'].includes(item.slot_key||item.theme);
+    const locked=type==='banners'&&(permanentSlot||(item.banner_group==='evergreen'&&item.slot_key!=='birthday'&&item.theme!=='birthday'));
+    const isPermanent=type==='banners'&&(permanentSlot||(item.banner_group==='evergreen'&&item.slot_key!=='birthday'&&item.theme!=='birthday'));
+    const sub=type==='products'?`${item.category||''} · ${active}`:type==='blogs'?`${item.category||'Blog'} · ${active}`:type==='banners'?`${isPermanent?'PERMANENT · '+(item.slot_key||item.theme):'SPECIAL OCCASION'} · ${active}`:`${item.theme||item.description||''} · ${active}`;
     return `<article class="content-item"><img src="${escape(image)}" alt=""><div class="item-info"><b>${escape(title)}</b><small>${escape(sub)}</small></div><div class="item-actions"><button data-edit="${type}" data-id="${item.id}">Edit</button>${locked?'<small class="fixed-slot-note">Fixed slot</small>':`<button class="danger" data-delete="${type}" data-id="${item.id}">Delete</button>`}</div></article>`;
   }
   function renderAll(){
@@ -241,13 +243,13 @@
   async function deleteItem(type,id){if(!confirm('Delete this item from the website?'))return;const table={products:'products',banners:'banners',seasonal:'seasonal_collections',blogs:'blog_posts'}[type];const {error}=await db.from(table).delete().eq('id',id);checkError(error);toast('Item deleted.');await fetchAll();}
   function editItem(type,id){const item=cache[type].find(x=>String(x.id)===String(id));if(!item)return;openTab(type);
     if(type==='products'){$('#productId').value=item.id;$('#productName').value=item.name||'';$('#productCategory').value=item.category||'Celebration';$('#productDetail').value=item.detail||'';$('#productTag').value=item.tag||'';$('#productOrder').value=item.sort_order||10;$('#cancelProduct').classList.remove('hidden');}
-    if(type==='banners'){$('#bannerId').value=item.id;$('#bannerLabel').value=item.label||'';$('#bannerEyebrow').value=item.eyebrow||'';$('#bannerTitle').value=item.title||'';$('#bannerDescription').value=item.description||'';$('#bannerButton').value=item.button_text||'';$('#bannerLink').value=item.button_link||'#cakes';$('#bannerTheme').value=item.theme||'signature';$('#bannerGroup').value=item.banner_group||(['birthday','anniversary','customcake','cakes','signature'].includes(item.theme)?'evergreen':'special');$('#bannerSlot').value=item.slot_key||'birthday';$('#bannerStartDate').value=item.starts_on||'';$('#bannerEndDate').value=item.ends_on||'';$('#bannerOrder').value=item.sort_order||10;$('#bannerActive').checked=item.banner_group==='evergreen'||item.is_active!==false;toggleBannerFields();$('#cancelBanner').classList.remove('hidden');}
+    if(type==='banners'){$('#bannerId').value=item.id;$('#bannerLabel').value=item.label||'';$('#bannerEyebrow').value=item.eyebrow||'';$('#bannerTitle').value=item.title||'';$('#bannerDescription').value=item.description||'';$('#bannerButton').value=item.button_text||'';$('#bannerLink').value=item.button_link||'#cakes';$('#bannerTheme').value=item.theme||'signature';$('#bannerGroup').value=(item.banner_group==='evergreen'&&item.slot_key!=='birthday'&&item.theme!=='birthday')||(['anniversary','customcake','cakes','signature'].includes(item.slot_key||item.theme))?'evergreen':'special';$('#bannerSlot').value=['anniversary','customcake','cakes','signature'].includes(item.slot_key)?item.slot_key:'anniversary';$('#bannerStartDate').value=item.starts_on||'';$('#bannerEndDate').value=item.ends_on||'';$('#bannerOrder').value=item.sort_order||10;$('#bannerActive').checked=item.banner_group==='evergreen'||item.is_active!==false;toggleBannerFields();$('#cancelBanner').classList.remove('hidden');}
     if(type==='seasonal'){$('#seasonalId').value=item.id;$('#seasonalTitle').value=item.title||'';$('#seasonalDesc').value=item.description||'';$('#seasonalOrder').value=item.sort_order||10;$('#seasonalTheme').value=item.theme||'seasonal';$('#seasonalActive').checked=item.is_active!==false;$('#cancelSeasonal').classList.remove('hidden');}
     if(type==='blogs'){$('#blogId').value=item.id;$('#blogTitle').value=item.title||'';$('#blogCategory').value=item.category||'';$('#blogExcerpt').value=item.excerpt||'';$('#blogBody').value=item.body||'';$('#blogPublished').checked=item.is_published!==false;$('#cancelBlog').classList.remove('hidden');}
     window.scrollTo({top:$('#dashboard').offsetTop-20,behavior:'smooth'});
   }
   function resetForm(form,button){form.reset();const id=form.querySelector('input[type=hidden]');if(id)id.value='';if(button)button.classList.add('hidden');}
-  const EVERGREEN_SLOTS=[['birthday','Birthday'],['anniversary','Anniversary'],['customcake','Custom Cake'],['cakes','Cakes & Desserts'],['signature','Everyday Celebrations']];
+  const EVERGREEN_SLOTS=[['anniversary','Anniversary'],['customcake','Custom Cake'],['cakes','Cakes & Desserts'],['signature','Everyday Celebrations']];
   function toggleBannerFields(){
     const evergreen=$('#bannerGroup').value==='evergreen';
     $('#bannerSlotWrap').classList.toggle('hidden',!evergreen);
@@ -285,7 +287,7 @@
     $('#bannerGroup').addEventListener('change',toggleBannerFields);
     toggleBannerFields();
     $('#seasonalTheme').innerHTML=themes.map(t=>`<option value="${t[0]}">${escape(t[1])}</option>`).join('');
-    const coreSlots=['birthday','anniversary','customcake','cakes','signature'];
+    const coreSlots=['anniversary','customcake','cakes','signature'];
     $('#bannerPresets').innerHTML=presetData.map(p=>{
       const fixed=coreSlots.includes(p[0]);
       const visual=fixed ? '<img src="'+escape(p[6])+'" alt="">' : (window.BakeryThemeArt?window.BakeryThemeArt.svg(p[0],'preset-theme-art'):'');
