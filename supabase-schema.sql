@@ -76,6 +76,19 @@ create unique index if not exists banners_evergreen_slot_key_uidx
 on public.banners (slot_key)
 where banner_group = 'evergreen';
 
+-- Use the bakery's existing uploaded photos for the five year-round slots.
+-- Preserve owner-uploaded remote artwork; replace only empty or legacy local defaults.
+update public.banners
+set image_url = case slot_key
+  when 'birthday' then 'assets/boss-baby-cake.webp'
+  when 'anniversary' then 'assets/floral-name-cake.webp'
+  when 'customcake' then 'assets/heart-message-cake.webp'
+  when 'cakes' then 'assets/chocolate-drip-tall.webp'
+  when 'signature' then 'assets/pink-floral-cake.webp'
+  else image_url end
+where banner_group='evergreen'
+  and (coalesce(image_url,'')='' or image_url like 'assets/%');
+
 create table if not exists public.seasonal_collections (
   id uuid primary key default gen_random_uuid(),
   title text not null,
