@@ -35,3 +35,11 @@
 .hero.slide-transition .hero-product-wrap{animation:heroImageEnter .8s cubic-bezier(.2,.7,.2,1) both}
 @media(max-width:750px){.demo-brand-grid{grid-template-columns:1fr}.demo-theme-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.demo-section{padding:17px 13px}.demo-editor-grid{grid-template-columns:1fr}.demo-top h1{font-size:34px}.demo-warning{align-items:flex-start;flex-direction:column;gap:3px}}
 @media(max-width:430px){.demo-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-section-head{align-items:flex-start;flex-direction:column}.demo-footer-actions{align-items:flex-start;flex-direction:column}}
+
+/* Real image-led occasion theme cards */
+.demo-theme-card{padding:8px;gap:7px;min-height:132px}
+.demo-theme-card .theme-thumb{display:block;width:100%;height:72px;object-fit:cover;background:#f4e5e8}
+.demo-theme-card.is-selected{background:#fff4f7;border:2px solid #d24b7b;padding:7px}
+.demo-theme-card b{font-size:10px;line-height:1.3}
+.demo-theme-card small{font-size:8px;letter-spacing:.04em}
+@media(max-width:750px){.demo-theme-card{min-height:118px}.demo-theme-card .theme-thumb{height:62px}}
