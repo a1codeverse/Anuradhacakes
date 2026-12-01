@@ -13,3 +13,29 @@
 @keyframes heroImageEnter{from{opacity:.25;transform:translateX(20px) scale(.97)}to{opacity:1;transform:translateX(0) scale(1)}}
 .hero.slide-transition .hero-copy{animation:heroCopyEnter .65s ease both}
 .hero.slide-transition .hero-product-wrap{animation:heroImageEnter .8s cubic-bezier(.2,.7,.2,1) both}
+
+/* Original occasion-led hero artwork: each slide has its own poster-style design */
+.hero-artwork{position:relative;z-index:2;width:min(39vw,470px);height:440px;display:grid;place-items:center;perspective:1000px}
+.occasion-poster{width:82%;height:88%;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:25px 23px 20px;background:var(--poster-bg);border-radius:3px;box-shadow:0 28px 65px rgba(80,25,43,.18);overflow:hidden;isolation:isolate;transform:rotate(2deg);transition:transform .5s,box-shadow .5s}
+.occasion-poster:before{content:"";position:absolute;inset:11px;border:1px solid rgba(255,255,255,.75);z-index:-1}
+.occasion-poster:after{content:"";position:absolute;width:290px;height:290px;border:1px solid rgba(255,255,255,.5);border-radius:50%;right:-110px;top:-105px;z-index:-1}
+.hero-artwork:hover .occasion-poster{transform:rotate(0) translateY(-5px);box-shadow:0 34px 76px rgba(80,25,43,.22)}
+.poster-topline,.poster-bottomline{display:flex;justify-content:space-between;align-items:center;color:var(--poster-accent);font-size:7px;letter-spacing:.16em;font-weight:700}
+.poster-topline i{font-style:normal;padding:0 4px}
+.poster-frame{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:14px 4px}
+.poster-mark{font-family:var(--serif);font-size:clamp(76px,9vw,120px);line-height:1;color:var(--poster-accent);text-shadow:0 8px 18px rgba(70,25,40,.10);animation:posterFloat 4.5s ease-in-out infinite}
+.poster-label{margin-top:17px;color:var(--poster-accent);font-size:10px;font-weight:700;letter-spacing:.26em}
+.poster-rule{width:55px;height:1px;margin:17px 0;background:var(--poster-accent);opacity:.5}
+.poster-tagline{font:500 clamp(20px,2.6vw,30px)/1.2 var(--serif);color:#4b2933}
+.poster-tagline em{color:var(--poster-accent)}
+.poster-corner{position:absolute;color:var(--poster-accent);opacity:.62;font-size:23px}
+.poster-corner-one{left:25px;top:55px}.poster-corner-two{right:26px;bottom:58px}
+.poster-bottomline{font-size:6px;letter-spacing:.13em}
+.poster-bottomline b{font-size:15px}
+.custom-art-poster{padding:0;background:#f3e7e5}
+.custom-art-poster img{width:100%;height:100%;object-fit:cover}
+.poster-overlay{position:absolute;inset:auto 0 0;padding:22px 18px;background:linear-gradient(transparent,rgba(36,17,24,.72));display:flex;flex-direction:column;color:white;gap:6px}
+.poster-overlay span{font-size:7px;letter-spacing:.2em}.poster-overlay b{font:500 22px var(--serif)}
+@keyframes posterFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@media(max-width:900px){.hero-artwork{width:min(43vw,420px);height:380px}.occasion-poster{width:86%;height:86%;padding:21px 18px 17px}}
+@media(max-width:650px){.hero-artwork{width:100%;height:315px;max-width:360px;margin:0 auto}.occasion-poster{width:78%;height:88%;padding:18px 16px 14px}.poster-mark{font-size:78px}.poster-label{font-size:8px;letter-spacing:.2em}.poster-tagline{font-size:22px}.poster-topline,.poster-bottomline{font-size:5.5px}}
