@@ -212,9 +212,12 @@
   }
   function renderStats(){$('#statProducts').textContent=cache.products.length;$('#statBlogs').textContent=cache.blogs.length;$('#statBanners').textContent=cache.banners.length;$('#statSeasonal').textContent=cache.seasonal.length;}
   function itemHTML(item,type){
-    const image=item.image_url||'assets/logo.webp';const active=type==='products'?(item.is_active?'Live':'Hidden'):type==='blogs'?(item.is_published?'Published':'Draft'):type==='banners'?(item.is_active?'LIVE · SELECTED':'Saved option'):item.is_active===false?'Paused':'Live';
-    const title=item.name||item.title||item.label||'Untitled';const sub=type==='products'?`${item.category||''} · ${active}`:type==='blogs'?`${item.category||'Blog'} · ${active}`:`${item.theme||item.description||''} · ${active}`;
-    return `<article class="content-item"><img src="${escape(image)}" alt=""><div class="item-info"><b>${escape(title)}</b><small>${escape(sub)}</small></div><div class="item-actions"><button data-edit="${type}" data-id="${item.id}">Edit</button><button class="danger" data-delete="${type}" data-id="${item.id}">Delete</button></div></article>`;
+    const image=item.image_url||'assets/logo.webp';
+    const active=type==='products'?(item.is_active?'Live':'Hidden'):type==='blogs'?(item.is_published?'Published':'Draft'):type==='banners'?(item.is_active?'LIVE · SELECTED':'Saved option'):item.is_active===false?'Paused':'Live';
+    const title=item.name||item.title||item.label||'Untitled';
+    const locked=type==='banners'&&(item.banner_group==='evergreen'||['birthday','anniversary','customcake','cakes','signature'].includes(item.theme));
+    const sub=type==='products'?`${item.category||''} · ${active}`:type==='blogs'?`${item.category||'Blog'} · ${active}`:type==='banners'?`${item.banner_group==='evergreen'?'PERMANENT · '+(item.slot_key||item.theme):'SPECIAL OCCASION'} · ${active}`:`${item.theme||item.description||''} · ${active}`;
+    return `<article class="content-item"><img src="${escape(image)}" alt=""><div class="item-info"><b>${escape(title)}</b><small>${escape(sub)}</small></div><div class="item-actions"><button data-edit="${type}" data-id="${item.id}">Edit</button>${locked?'<small class="fixed-slot-note">Fixed slot</small>':`<button class="danger" data-delete="${type}" data-id="${item.id}">Delete</button>`}</div></article>`;
   }
   function renderAll(){
     renderStats();
@@ -252,7 +255,7 @@
     if (!p) return;
     resetForm($('#bannerForm'), $('#cancelBanner'));
     const group=EVERGREEN_SLOTS.some(slot=>slot[0]===id)?'evergreen':'special';
-    const existing=cache.banners.find(b=>b.theme===id&&(b.banner_group|| (EVERGREEN_SLOTS.some(slot=>slot[0]===b.theme)?'evergreen':'special'))===group);
+    const existing=cache.banners.find(b=>group==='evergreen'?(b.slot_key===id||b.theme===id):(b.theme===id&&b.banner_group==='special'));
     $('#bannerId').value = existing?.id || '';
     $('#bannerLabel').value = p[1];
     $('#bannerEyebrow').value = p[2];
