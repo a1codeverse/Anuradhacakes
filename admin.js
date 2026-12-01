@@ -45,12 +45,19 @@
     $('#setupCard').classList.add('hidden');$('#loginCard').classList.add('hidden');$('#dashboard').classList.remove('hidden');
     let state=readDemo();
     if(!Array.isArray(state.banners)) state.banners=[];
-    let selected=state.selectedTheme || state.banners[0]?.theme || 'signature';
     const getPreset=id=>presetData.find(p=>p[0]===id);
+    // Migrate settings saved by the earlier demo panel, which stored one theme instead of a slide list.
+    if(!state.banners.length && state.theme){
+      const previous=getPreset(state.theme);
+      if(previous) state.banners=[{theme:state.theme,title:state.title||previous[3],description:state.description||previous[4],image:state.bannerImage||previous[6],bannerImage:state.bannerImage||''}];
+    }
+    let selected=state.selectedTheme || state.theme || state.banners[0]?.theme || 'signature';
     const ensureSlide=id=>{
       let slide=state.banners.find(x=>x.theme===id);
-      if(!slide){const p=getPreset(id);if(!p)return null;slide={theme:id,title:p[3],description:p[4],image:p[6]};state.banners.push(slide);}
-      selected=id;state.selectedTheme=id;saveDemo(state);return slide;
+      if(!slide){const p=getPreset(id);if(!p)return null;slide={theme:id,title:p[3],description:p[4],image:p[6]};}
+      // The selected theme is always first, so it appears immediately on homepage refresh.
+      state.banners=[slide,...state.banners.filter(x=>x.theme!==id)];
+      selected=id;state.selectedTheme=id;state.theme=id;saveDemo(state);return slide;
     };
     const draw=()=>{
       state=readDemo();if(!Array.isArray(state.banners))state.banners=[];
@@ -72,8 +79,8 @@
         </section>`;
       $('#demoSaveBrand').onclick=()=>{const x=readDemo();x.tagline=$('#demoTagline').value;x.offer=$('#demoOffer').value;saveDemo(x);toast('Brand details saved for this browser. Refresh website preview.');};
       $$('[data-demo-theme]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.demoTheme;ensureSlide(id);draw();});
-      $('#demoSaveSlide').onclick=()=>{const x=readDemo();const slide=x.banners.find(s=>s.theme===selected);if(!slide)return;slide.title=$('#demoTitle').value;slide.description=$('#demoDescription').value;const file=$('#demoBannerImage').files[0];if(file){if(file.size>1500000){toast('Please choose an image under 1.5 MB.');return;}const reader=new FileReader();reader.onload=()=>{slide.bannerImage=reader.result;saveDemo(x);draw();toast('Slide saved. Refresh website preview.');};reader.readAsDataURL(file);}else{saveDemo(x);draw();toast('Slide saved. Refresh website preview.');}};
-      $('#demoRemoveSlide').onclick=()=>{const x=readDemo();x.banners=x.banners.filter(s=>s.theme!==selected);if(!x.banners.length)x.banners=[{theme:'signature'}];x.selectedTheme=x.banners[0].theme;saveDemo(x);selected=x.selectedTheme;draw();toast('Slide removed.');};
+      $('#demoSaveSlide').onclick=()=>{const x=readDemo();const slide=x.banners.find(s=>s.theme===selected);if(!slide)return;slide.title=$('#demoTitle').value;slide.description=$('#demoDescription').value;const persist=()=>{x.banners=[slide,...x.banners.filter(s=>s.theme!==selected)];x.selectedTheme=selected;x.theme=selected;x.title=slide.title;x.description=slide.description;x.bannerImage=slide.bannerImage||'';saveDemo(x);draw();toast('Selected theme saved as the first homepage slide. Refresh website preview.');};const file=$('#demoBannerImage').files[0];if(file){if(file.size>1500000){toast('Please choose an image under 1.5 MB.');return;}const reader=new FileReader();reader.onload=()=>{slide.bannerImage=reader.result;persist();};reader.readAsDataURL(file);}else persist();};
+      $('#demoRemoveSlide').onclick=()=>{const x=readDemo();x.banners=x.banners.filter(s=>s.theme!==selected);if(!x.banners.length)x.banners=[{theme:'signature'}];x.selectedTheme=x.banners[0].theme;x.theme=x.selectedTheme;saveDemo(x);selected=x.selectedTheme;draw();toast('Slide removed.');};
       $('#demoReset').onclick=()=>{localStorage.removeItem(DEMO_KEY);state={};selected='signature';draw();toast('Demo restored to default.');};
     };
     draw();
