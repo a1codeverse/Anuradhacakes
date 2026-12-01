@@ -7,3 +7,9 @@
 /* Cake preview stays proportional on every screen size. */
 #cakeCanvas{display:block;width:100%;height:auto;max-height:440px;aspect-ratio:700/620;object-fit:contain;}
 .hero-controls[hidden]{display:none!important;}
+
+/* Smooth, premium homepage slide transitions */
+@keyframes heroCopyEnter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes heroImageEnter{from{opacity:.25;transform:translateX(20px) scale(.97)}to{opacity:1;transform:translateX(0) scale(1)}}
+.hero.slide-transition .hero-copy{animation:heroCopyEnter .65s ease both}
+.hero.slide-transition .hero-product-wrap{animation:heroImageEnter .8s cubic-bezier(.2,.7,.2,1) both}
