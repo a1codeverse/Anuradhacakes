@@ -102,9 +102,12 @@
       const d=new Date(),today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
       return (!sp.startDate||sp.startDate<=today)&&(!sp.endDate||sp.endDate>=today);
     };
-    const imagePreview=(theme,image,cls='theme-art-large')=>image
-      ? `<div class="${cls}"><img src="${escape(image)}" alt="Custom banner preview"></div>`
-      : `<div class="${cls}">${window.BakeryThemeArt?window.BakeryThemeArt.svg(theme,"theme-art-large-svg"):`<span>${themeArt[theme]||"✧"}</span>`}</div>`;
+    const imagePreview=(theme,image,cls='theme-art-large',photoMode=false)=>{
+      const fallback=getPreset(theme)?.[6]||'';
+      const source=image||(photoMode?fallback:'');
+      if(source) return '<div class="'+cls+'"><img src="'+escape(source)+'" alt="'+escape(getPreset(theme)?.[1]||'Bakery banner')+' photo"></div>';
+      return '<div class="'+cls+'">'+(window.BakeryThemeArt?window.BakeryThemeArt.svg(theme,'theme-art-large-svg'):'<span>'+(themeArt[theme]||'✧')+'</span>')+'</div>';
+    };
     const readImage=file=>new Promise((resolve,reject)=>{
       if(!file){resolve(null);return;}
       if(!file.type.startsWith('image/')){reject(new Error('Please choose an image file.'));return;}
@@ -126,7 +129,7 @@
           <div class="demo-core-grid">${CORE_IDS.map(id=>{
             const p=getPreset(id),selected=selectedCore===id;
             return `<button type="button" class="demo-core-card ${selected?'is-selected':''}" data-core-theme="${id}">
-              <div class="demo-core-art">${window.BakeryThemeArt?window.BakeryThemeArt.svg(id,"theme-art-thumb-svg"):`<span>${themeArt[id]||"✧"}</span>`}</div>
+              ${imagePreview(id,state.evergreenBanners.find(item=>item.theme===id)?.bannerImage,'demo-core-art',true)}
               <b>${escape(p?.[1]||id)}</b><small>${selected?'EDITING THIS SLIDE':'ALWAYS IN ROTATION'}</small>
             </button>`;
           }).join('')}</div>
@@ -138,7 +141,7 @@
               <label>Banner description<textarea id="demoCoreDescription" rows="3">${escape(core.description)}</textarea></label>
               <label>Button link<input id="demoCoreLink" value="${escape(core.link||'#cakes')}"></label>
               <label>Optional custom artwork<input id="demoCoreImage" type="file" accept="image/*"></label>
-              <div class="demo-image-preview">${imagePreview(selectedCore,core.bannerImage)}<span>Original Indian-inspired theme artwork is used when no custom image is uploaded</span></div>
+              <div class="demo-image-preview">${imagePreview(selectedCore,core.bannerImage,'theme-art-large',true)}<span>Original Indian-inspired theme artwork is used when no custom image is uploaded</span></div>
             </div>
             <button class="primary-btn" id="demoSaveCore">Save permanent banner</button>
           </div>
@@ -282,7 +285,12 @@
     $('#bannerGroup').addEventListener('change',toggleBannerFields);
     toggleBannerFields();
     $('#seasonalTheme').innerHTML=themes.map(t=>`<option value="${t[0]}">${escape(t[1])}</option>`).join('');
-    $('#bannerPresets').innerHTML=presetData.map(p=>`<button class="preset-button" type="button" data-preset="${p[0]}">${escape(p[1])}<small>Use this occasion theme ↗</small></button>`).join('');
+    const coreSlots=['birthday','anniversary','customcake','cakes','signature'];
+    $('#bannerPresets').innerHTML=presetData.map(p=>{
+      const fixed=coreSlots.includes(p[0]);
+      const visual=fixed ? '<img src="'+escape(p[6])+'" alt="">' : (window.BakeryThemeArt?window.BakeryThemeArt.svg(p[0],'preset-theme-art'):'');
+      return '<button class="preset-button '+(fixed?'preset-core':'preset-festival')+'" type="button" data-preset="'+p[0]+'"><span class="preset-thumb">'+visual+'</span><b>'+escape(p[1])+'</b><small>'+(fixed?'PERMANENT SLIDE':'FESTIVAL / OCCASION · SELECT TO SCHEDULE')+'</small></button>';
+    }).join('');
     $$('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>setPreset(btn.dataset.preset)));
     $$('.admin-tabs button').forEach(btn=>btn.addEventListener('click',()=>openTab(btn.dataset.tab)));
     $('#loginForm').addEventListener('submit',login);
