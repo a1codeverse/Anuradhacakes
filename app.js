@@ -44,11 +44,6 @@
     {id:'justbecause',label:'Just Because',eyebrow:'NO BIG REASON NEEDED',title:'Make an ordinary|day delicious.',description:'A little treat just because you can. That’s reason enough.',button:'Pick a sweet treat',image:'assets/brownies.webp',background:'linear-gradient(110deg,#fff8ec,#f1e3dc 55%,#ead5e5)',accent:'#bd887c'}
   ];
 
-  const bannerArt = {
-    signature:'✧',valentine:'♥',christmas:'❄',newyear:'✦',diwali:'🪔',holi:'✿',rakhi:'∞',eid:'☾',
-    birthday:'✺',anniversary:'♡',wedding:'❀',baby:'☁',mothers:'🌷',fathers:'★',teachers:'✎',
-    friendship:'✿',babybirthday:'☆',corporate:'◈',thankyou:'✉',engagement:'◇',seasonal:'❋',gifting:'♧',justbecause:'☼'
-  };
   let products = [...defaultProducts];
   let activeFilter = 'all';
   let slideIndex = 0;
@@ -87,13 +82,12 @@
     $('#heroButton').href = b.link || '#cakes';
     $('#heroBackground').style.background = b.background || 'linear-gradient(110deg,#fff6eb,#ffedf1 55%,#f5d9e2)';
     const occasion=b.id||b.theme||'signature';
-    const mark=bannerArt[occasion]||'✧';
     const isCustomArtwork=Boolean(b.image && /^(https?:|data:)/.test(b.image));
     const artwork=$('#heroArtwork');
     if(artwork){
       artwork.innerHTML=isCustomArtwork
         ? `<div class="occasion-poster custom-art-poster"><img src="${escapeAttr(b.image)}" alt="${escapeAttr(b.label||'Occasion artwork')}"><div class="poster-overlay"><span>ANURADHA'S CAKES</span><b>${escapeHtml((b.label||'SPECIAL OCCASION').toUpperCase())}</b></div></div>`
-        : `<div class="occasion-poster poster-${escapeAttr(occasion)}" style="--poster-bg:${escapeAttr(b.background||'linear-gradient(145deg,#fff1f4,#ead9e7)')};--poster-accent:${escapeAttr(b.accent||'#a32b50')}"><span class="poster-corner poster-corner-one">✦</span><span class="poster-corner poster-corner-two">✧</span><div class="poster-topline">ANURADHA'S CAKES <i>·</i> OCCASION EDITION</div><div class="poster-frame"><div class="poster-mark">${mark}</div><div class="poster-label">${escapeHtml((b.label||'SPECIAL OCCASION').toUpperCase())}</div><div class="poster-rule"></div><div class="poster-tagline">MADE FOR YOUR<br><em>sweetest moments</em></div></div><div class="poster-bottomline"><span>CELEBRATE BEAUTIFULLY</span><b>✦</b><span>HANDCRAFTED WITH LOVE</span></div></div>`;
+        : `<div class="occasion-poster theme-poster">${window.BakeryThemeArt ? window.BakeryThemeArt.svg(occasion, 'theme-art-svg hero-theme-svg') : '<div class="theme-art-fallback">ANURADHA\'S CAKES</div>'}<div class="occasion-art-caption"><span>ANURADHA'S CAKES</span><b>${escapeHtml((b.label||'OCCASION EDITION').toUpperCase())}</b></div></div>`;
     }
     const controls = $('.hero-controls');
     if (controls) controls.hidden = banners.length < 2;
