@@ -4,7 +4,6 @@
   const toast = (msg) => { const el=$('#adminToast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3200); };
   const escape = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const themes = [
-    ['signature','Signature / Everyday','#fff1f1'],['valentine','Valentine Week','#fbd3e2'],['christmas','Christmas','#e7d1cb'],['newyear','New Year','#e9d9df'],['diwali','Diwali','#f2d4a4'],['holi','Holi','#f8d5e7'],['rakhi','Raksha Bandhan','#f1d8dc'],['eid','Eid','#dfe9dd'],['birthday','Birthday','#f4d7e7'],['anniversary','Anniversary','#f1dadd'],['wedding','Wedding','#f4e5d9'],['baby','Baby Shower','#e1eef3'],['graduation','Graduation','#e3e3ef'],['mothers','Mother’s Day','#f4d9e4'],['fathers','Father’s Day','#dedbd2'],['teachers','Teacher’s Day','#eee4ca'],['friendship','Friendship Day','#f2dfdf'],['babybirthday','Kids’ Birthday','#e6e5f4'],['corporate','Corporate & Events','#e0e1e8'],['thankyou','Thank You','#f5e2df'],['getwell','Get Well Soon','#e1eadf'],['engagement','Engagement','#f2e0eb'],['seasonal','Seasonal Special','#eee7d3'],['gifting','Gifting','#f2e1d8'],['justbecause','Just Because','#f3e5dd']
   ];
   const presetData = [
     ['signature','Signature / Everyday','BAKED WITH LOVE · MADE FOR YOUR MOMENTS','A little sweetness|goes a long way.','Thoughtfully crafted cakes for the moments you’ll remember forever.','Explore our cakes','assets/pink-floral-cake.webp'],
@@ -19,7 +18,6 @@
     ['anniversary','Anniversary','CELEBRATE THE LITTLE FOREVER','Love looks|good in layers.','Mark another beautiful year with a cake made just for two.','Create an anniversary cake','assets/floral-name-cake.webp'],
     ['wedding','Wedding','FOR THE DAY THAT BECOMES YOUR STORY','A sweet start|to forever.','Elegant centrepieces and thoughtful dessert tables for your special day.','Plan your wedding cake','assets/pink-floral-cake.webp'],
     ['baby','Baby Shower','A LITTLE ONE, A WHOLE LOT OF LOVE','Tiny toes,|sweet beginnings.','Soft colours and thoughtful details for a day full of happy tears.','Explore baby shower cakes','assets/boss-baby-cake.webp'],
-    ['graduation','Graduation','THE SWEET TASTE OF A BIG ACHIEVEMENT','You did it.|Now have cake.','Celebrate the hard work, the late nights and the next big chapter.','Celebrate your milestone','assets/chocolate-fan-cake.webp'],
     ['mothers','Mother’s Day','FOR THE ONE WHO MAKES IT ALL SWEETER','A little thank you,|layered with love.','A thoughtful cake for the person who makes every day feel like home.','Make her day sweeter','assets/pink-floral-cake.webp'],
     ['fathers','Father’s Day','FOR OUR EVERYDAY HEROES','A big slice|of appreciation.','Celebrate dad with a flavour and a design he’ll love.','Find his favourite','assets/chocolate-drip-tall.webp'],
     ['teachers','Teacher’s Day','A SWEET THANK YOU TO THE ONES WHO GUIDE US','For the ones|who inspire.','A little appreciation, made extra special with cake.','Send a sweet thank you','assets/yellow-cream-cake.webp'],
@@ -27,12 +25,16 @@
     ['babybirthday','Kids’ Birthday','BIG IMAGINATIONS DESERVE BIG CAKES','Their favourite|world, in frosting.','Characters, colours and playful details — made for little smiles.','Create a theme cake','assets/pokemon-cake.webp'],
     ['corporate','Corporate & Events','MAKE YOUR NEXT GATHERING MEMORABLE','A little treat|for the whole team.','Thoughtful cakes and dessert spreads for launches, milestones and office moments.','Plan an event order','assets/chocolate-fan-cake.webp'],
     ['thankyou','Thank You','SMALL GESTURE, BIG HEART','Say thank you|the sweetest way.','A delicious little reminder that someone is appreciated.','Send a sweet surprise','assets/white-cherry-cake.webp'],
-    ['getwell','Get Well Soon','SENDING A LITTLE EXTRA COMFORT','A sweet wish|for brighter days.','A warm, thoughtful treat to help someone feel loved.','Send a little care','assets/dry-fruit-tea-cake.webp'],
     ['engagement','Engagement','A NEW CHAPTER TO CELEBRATE','The sweetest|“yes” ever.','Celebrate the promise, the ring and the beginning of forever.','Celebrate the yes','assets/floral-name-cake.webp'],
     ['seasonal','Seasonal Special','LIMITED EDITION · FRESHLY MADE','A little magic|in every season.','Discover new flavours and limited-edition creations through the year.','Explore this season','assets/fresh-fruit-cake.webp'],
     ['gifting','Gifting','WRAPPED UP WITH A LITTLE LOVE','Send someone|a sweet surprise.','Thoughtful cakes and dessert boxes for the people who matter.','Explore gifting','assets/celebration-hamper.webp'],
     ['justbecause','Just Because','NO BIG REASON NEEDED','Make an ordinary|day delicious.','A little treat just because you can. That’s reason enough.','Pick a sweet treat','assets/brownies.webp']
   ];
+  const themeArt = {
+    signature:'✧',valentine:'♥',christmas:'❄',newyear:'✦',diwali:'🪔',holi:'✿',rakhi:'∞',eid:'☾',
+    birthday:'✺',anniversary:'♡',wedding:'❀',baby:'☁',mothers:'🌷',fathers:'★',teachers:'✎',
+    friendship:'✿',babybirthday:'☆',corporate:'◈',thankyou:'✉',engagement:'◇',seasonal:'❋',gifting:'♧',justbecause:'☼'
+  };
   let db=null, currentUser=null, cache={products:[],banners:[],seasonal:[],blogs:[],settings:null};
   const ready=Boolean(window.BAKERY_SUPABASE_URL&&window.BAKERY_SUPABASE_ANON_KEY&&window.supabase);
   if(ready) db=window.supabase.createClient(window.BAKERY_SUPABASE_URL,window.BAKERY_SUPABASE_ANON_KEY);
@@ -45,17 +47,19 @@
     $('#setupCard').classList.add('hidden');$('#loginCard').classList.add('hidden');$('#dashboard').classList.remove('hidden');
     let state=readDemo();
     if(!Array.isArray(state.banners)) state.banners=[];
+    state.banners=state.banners.filter(s=>s.theme!=='graduation'&&s.theme!=='getwell');
+    if(state.selectedTheme==='graduation'||state.selectedTheme==='getwell')state.selectedTheme='signature';
     const getPreset=id=>presetData.find(p=>p[0]===id);
     // Migrate settings saved by the earlier demo panel, which stored one theme instead of a slide list.
     if(!state.banners.length && state.theme){
       const previous=getPreset(state.theme);
-      if(previous) state.banners=[{theme:state.theme,title:state.title||previous[3],description:state.description||previous[4],image:state.bannerImage||previous[6],bannerImage:state.bannerImage||''}];
+      if(previous) state.banners=[{theme:state.theme,title:state.title||previous[3],description:state.description||previous[4],bannerImage:state.bannerImage||''}];
     }
     // A fresh demo starts with three attractive slides so the homepage slider is visible immediately.
     if(!state.slidesInitialized){
       ['signature','birthday','seasonal'].forEach(id=>{
         if(!state.banners.some(x=>x.theme===id)){
-          const p=getPreset(id);if(p)state.banners.push({theme:id,title:p[3],description:p[4],image:p[6]});
+          const p=getPreset(id);if(p)state.banners.push({theme:id,title:p[3],description:p[4],art:themeArt[id]||'✧'});
         }
       });
       state.slidesInitialized=true;
@@ -64,7 +68,7 @@
     let selected=state.selectedTheme || state.theme || state.banners[0]?.theme || 'signature';
     const ensureSlide=id=>{
       let slide=state.banners.find(x=>x.theme===id);
-      if(!slide){const p=getPreset(id);if(!p)return null;slide={theme:id,title:p[3],description:p[4],image:p[6]};}
+      if(!slide){const p=getPreset(id);if(!p)return null;slide={theme:id,title:p[3],description:p[4],art:themeArt[id]||'✧'};}
       // The selected theme is always first, so it appears immediately on homepage refresh.
       state.banners=[slide,...state.banners.filter(x=>x.theme!==id)];
       selected=id;state.selectedTheme=id;state.theme=id;saveDemo(state);return slide;
@@ -80,9 +84,9 @@
         <div class="demo-warning"><strong>Demo mode</strong><span>Changes save in this browser only. To publish changes for every visitor, connect the Supabase database first.</span></div>
         <section class="demo-section"><div class="demo-section-head"><div><p class="eyebrow">BRAND IDENTITY</p><h2>Website details</h2></div></div><div class="demo-brand-grid"><label>Website tagline<input id="demoTagline" value="${escape(state.tagline||'A celebration of flavours')}"></label><label>Announcement / offer<input id="demoOffer" value="${escape(state.offer||'')}" placeholder="Festive orders are now open"></label><button class="primary-btn" id="demoSaveBrand">Save details</button></div></section>
         <section class="demo-section"><div class="demo-section-head"><div><p class="eyebrow">HOMEPAGE EXPERIENCE</p><h2>Sliding banner studio</h2><p class="muted">Choose multiple occasion themes. The website will rotate through every selected slide automatically.</p></div><span class="demo-count">${state.banners.length} slide${state.banners.length===1?'':'s'} selected</span></div>
-          <div class="demo-theme-grid">${presetData.map(t=>`<button type="button" class="demo-theme-card ${state.banners.some(x=>x.theme===t[0])?'is-added':''} ${selected===t[0]?'is-selected':''}" data-demo-theme="${t[0]}"><img class="theme-thumb" src="${escape(t[6])}" alt="" loading="lazy"><b>${escape(t[1])}</b><small>${selected===t[0]?'FIRST SLIDE · SELECTED':state.banners.some(x=>x.theme===t[0])?'IN SLIDER':'ADD TO SLIDER'}</small></button>`).join('')}</div>
+          <div class="demo-theme-grid">${presetData.map(t=>`<button type="button" class="demo-theme-card ${state.banners.some(x=>x.theme===t[0])?'is-added':''} ${selected===t[0]?'is-selected':''}" data-demo-theme="${t[0]}"><div class="theme-art-thumb" style="--theme-bg:${themes.find(x=>x[0]===t[0])?.[2]||"#f7e2e8"}"><span>${themeArt[t[0]]||"✧"}</span><small>${escape(t[1])}</small></div><b>${escape(t[1])}</b><small>${selected===t[0]?'FIRST SLIDE · SELECTED':state.banners.some(x=>x.theme===t[0])?'IN SLIDER':'ADD TO SLIDER'}</small></button>`).join('')}</div>
           <div class="demo-editor"><div class="demo-editor-head"><div><p class="eyebrow">EDIT SELECTED SLIDE</p><h3>${escape(p?.[1]||'Banner slide')}</h3></div><button id="demoRemoveSlide" class="ghost-btn">Remove slide</button></div>
-            <div class="demo-editor-grid"><label>Banner heading<input id="demoTitle" value="${escape(current.title||p?.[3]||'')}"></label><label>Banner description<textarea id="demoDescription" rows="3">${escape(current.description||p?.[4]||'')}</textarea></label><label>Banner image<input id="demoBannerImage" type="file" accept="image/*"></label><div class="demo-image-preview"><img src="${escape(current.bannerImage||current.image||p?.[6]||'assets/pink-floral-cake.webp')}" alt="Selected banner preview"><span>Selected slide image</span></div></div>
+            <div class="demo-editor-grid"><label>Banner heading<input id="demoTitle" value="${escape(current.title||p?.[3]||'')}"></label><label>Banner description<textarea id="demoDescription" rows="3">${escape(current.description||p?.[4]||'')}</textarea></label><label>Banner image<input id="demoBannerImage" type="file" accept="image/*"></label><div class="demo-image-preview"><div class="theme-art-large" style="--theme-bg:${themes.find(x=>x[0]===selected)?.[2]||"#f7e2e8"}">${current.bannerImage?`<img src="${escape(current.bannerImage)}" alt="Custom banner artwork">`:`<span>${themeArt[selected]||"✧"}</span><small>${escape(p?.[1]||"Occasion theme")}</small>`}</div><span>Designed occasion artwork</span></div></div>
             <button class="primary-btn" id="demoSaveSlide">Save this slide</button>
           </div>
           <div class="demo-footer-actions"><a class="primary-btn" href="index.html" target="_blank" rel="noopener">Preview website ↗</a><span>Slides change automatically every 6.5 seconds.</span></div>
@@ -198,10 +202,7 @@
       };
       if (image_url) data.image_url = image_url;
       else if (old?.image_url) data.image_url = old.image_url;
-      else {
-        const preset = presetData.find(x => x[0] === theme);
-        if (preset) data.image_url = preset[6];
-      }
+      
 
       // Multiple active banners form the homepage carousel; each can be enabled or paused independently.
       await save('banners', data, id);
