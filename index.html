@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9ef">
+  <meta name="description" content="Anuradha's Cakes — handcrafted cakes, desserts and custom celebration cakes in Indore and Jabalpur.">
+  <title>Anuradha's Cakes | A celebration of flavours</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="supabase-config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="announcement" id="announcementBar"><span>♡</span> <span id="announcementText">Little moments deserve something sweet · Made with love, baked fresh</span></div>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Anuradha's Cakes home">
+      <img src="assets/logo.webp" alt="Anuradha's Cakes logo">
+      <span class="brand-copy"><strong>Anuradha's Cakes</strong><small id="brandTagline">A celebration of flavours</small></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+    <nav class="main-nav" id="mainNav">
+      <a href="#cakes">Cakes</a><a href="#desserts">Desserts & more</a><a href="#seasonal">Seasonal</a><a href="#customize">Customise</a><a href="#journal">Journal</a><a href="#locations">Our branches</a>
+    </nav>
+    <a class="header-cta" href="#customize">Create your cake <span>↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero" id="home" aria-label="Featured bakery collections">
+      <div class="hero-background" id="heroBackground"></div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow" id="heroEyebrow">BAKED WITH LOVE · MADE FOR YOUR MOMENTS</p>
+          <h1 id="heroTitle">A little sweetness<br><em>goes a long way.</em></h1>
+          <p id="heroDescription">Thoughtfully crafted cakes for the moments you'll remember forever.</p>
+          <div class="hero-actions"><a class="button button-dark" id="heroButton" href="#cakes">Explore our cakes <span>↗</span></a><a href="#customize" class="text-link">Make it yours <span>→</span></a></div>
+          <div class="hero-meta"><span class="hero-line"></span><span id="heroCounter">01 / 05</span><span class="hero-caption">HANDCRAFTED IN EVERY DETAIL</span></div>
+        </div>
+        <div class="hero-product-wrap"><div class="hero-orbit"></div><img class="hero-product" id="heroProduct" src="assets/pink-floral-cake.webp" alt="Hand decorated celebration cake"><div class="hero-sticker">made<br>with <b>♥</b><br>love</div></div>
+      </div>
+      <div class="hero-controls"><button id="heroPrev" aria-label="Previous banner">←</button><div class="hero-dots" id="heroDots"></div><button id="heroNext" aria-label="Next banner">→</button></div>
+      <div class="hero-bottom-note">INDORE <span>✦</span> JABALPUR <span>✦</span> YOUR HAPPY PLACE</div>
+    </section>
+
+    <section class="intro-strip section-pad">
+      <div class="intro-mark">✳</div><p>Some moments call for cake.<br><em>We make those moments sweeter.</em></p><div class="intro-mark">✳</div>
+    </section>
+
+    <section class="section section-pad" id="cakes">
+      <div class="section-heading"><div><p class="eyebrow">A CAKE FOR EVERY KIND OF HAPPY</p><h2>Find your <em>kind of cake.</em></h2></div><p class="section-side-note">From little surprises to once-in-a-lifetime celebrations, there's a cake waiting to be part of your story.</p></div>
+      <div class="cake-type-grid">
+        <a class="type-card type-celebration" href="#gallery"><img src="assets/pokemon-cake.webp" alt="Character theme cake"><div class="type-card-copy"><span>01 / THE JOYFUL ONES</span><h3>Celebration<br>cakes</h3><b>Explore collection ↗</b></div></a>
+        <a class="type-card type-premium" href="#gallery"><img src="assets/chocolate-drip-tall.webp" alt="Premium chocolate drip cake"><div class="type-card-copy"><span>02 / A LITTLE EXTRA</span><h3>Premium<br>cakes</h3><b>Explore collection ↗</b></div></a>
+        <a class="type-card type-custom" href="#customize"><img src="assets/pink-floral-cake.webp" alt="Custom floral celebration cake"><div class="type-card-copy"><span>03 / MADE BY YOU</span><h3>Customise<br>your cake</h3><b>Design your cake ↗</b></div></a>
+      </div>
+    </section>
+
+    <section class="gallery-section section section-pad" id="gallery">
+      <div class="section-heading"><div><p class="eyebrow">A FEW OF OUR FAVOURITES</p><h2>Made to make you <em>smile.</em></h2></div><div class="filter-tabs" id="productFilters"><button class="active" data-filter="all">All cakes</button><button data-filter="Celebration">Celebration</button><button data-filter="Premium">Premium</button></div></div>
+      <div class="product-grid" id="productGrid"></div>
+      <div class="center-action"><a class="button button-outline" href="#customize">Dream up your own cake <span>↗</span></a></div>
+    </section>
+
+    <section class="seasonal-section section-pad" id="seasonal">
+      <div class="seasonal-visual"><img id="seasonalImage" src="assets/floral-name-cake.webp" alt="Beautiful seasonal celebration cake"><div class="seasonal-stamp">A SEASON<br>TO CELEBRATE<br><span>✿</span></div></div>
+      <div class="seasonal-copy"><p class="eyebrow">THE SWEETEST TIME OF THE YEAR</p><h2>Something special<br>for <em>every season.</em></h2><p class="seasonal-desc" id="seasonalDescription">Festive tables, thoughtful gifting and limited-edition flavours — our seasonal collection brings a little extra magic to every occasion.</p><div class="seasonal-chips" id="seasonalChips"><span>Christmas</span><span>New Year</span><span>Valentine's</span><span>Diwali</span><span>Just because</span></div><a class="button button-dark" href="#customize">Explore seasonal treats <span>↗</span></a><p class="seasonal-footnote">Fresh themes and special menus are updated by our bakery team.</p></div>
+    </section>
+
+    <section class="customizer-section section-pad" id="customize">
+      <div class="customizer-heading"><p class="eyebrow">YOUR IDEA, OUR ICING</p><h2>A cake that's <em>uniquely you.</em></h2><p>Pick your flavour, finish and little details. Watch your cake come together as you design it.</p></div>
+      <div class="customizer-layout">
+        <div class="customizer-form">
+          <div class="form-step"><span class="step-number">01</span><div class="step-content"><h3>Choose your cake</h3><div class="field-grid"><label>Flavour<select id="cakeFlavour"><option>Chocolate</option><option>Vanilla</option><option>Butterscotch</option><option>Red velvet</option><option>Black forest</option><option>Fresh fruit</option><option>Custom flavour</option></select></label><label>Size<select id="cakeSize"><option>0.5 kg</option><option selected>1 kg</option><option>1.5 kg</option><option>2 kg</option><option>3 kg</option><option>4 kg+</option></select></label><label>Shape<select id="cakeShape"><option>Round</option><option>Heart</option><option>Square</option><option>Number / Letter</option></select></label><label>Tiers<select id="cakeTiers"><option>Single tier</option><option>2 tiers</option><option>3 tiers</option></select></label></div></div></div>
+          <div class="form-step"><span class="step-number">02</span><div class="step-content"><h3>Choose your look</h3><div class="field-grid"><label>Finish<select id="cakeFinish"><option>Buttercream</option><option>Whipped cream</option><option>Chocolate ganache</option><option>Fondant finish</option></select></label><label>Occasion<select id="cakeOccasion"><option>Birthday</option><option>Anniversary</option><option>Wedding</option><option>Baby shower</option><option>Graduation</option><option>Just because</option><option>Other</option></select></label></div><label class="full-label">Main colour</label><div class="colour-swatches" id="colourSwatches"><button class="swatch active" data-colour="#f3a9bf" style="--swatch:#f3a9bf" aria-label="Blush pink"></button><button class="swatch" data-colour="#8b1830" style="--swatch:#8b1830" aria-label="Berry red"></button><button class="swatch" data-colour="#d9b56d" style="--swatch:#d9b56d" aria-label="Champagne gold"></button><button class="swatch" data-colour="#9fc5b1" style="--swatch:#9fc5b1" aria-label="Sage green"></button><button class="swatch" data-colour="#a9c5ec" style="--swatch:#a9c5ec" aria-label="Powder blue"></button><button class="swatch" data-colour="#b9a0d6" style="--swatch:#b9a0d6" aria-label="Lavender"></button><button class="swatch" data-colour="#f4e8d7" style="--swatch:#f4e8d7" aria-label="Ivory"></button></div><label class="message-label">Message on cake<input id="cakeMessage" maxlength="32" placeholder="e.g. Happy Birthday!" value="Happy Birthday!"></label></div></div>
+          <div class="form-step"><span class="step-number">03</span><div class="step-content"><h3>Where should we send the sweetness?</h3><div class="field-grid"><label>Your name<input id="customerName" placeholder="Your name" autocomplete="name"></label><label>Phone number<input id="customerPhone" type="tel" placeholder="10-digit mobile number" inputmode="numeric"></label><label>Preferred branch<select id="cakeBranch"><option>Jabalpur</option><option>Indore</option></select></label><label>When do you need it?<input id="cakeDate" type="date"></label></div><label class="message-label">Any extra details? <textarea id="cakeNotes" rows="2" placeholder="Theme reference, allergies, delivery area, or anything else..."></textarea></label></div></div>
+          <div class="customizer-actions"><button class="button button-dark" id="sendCustomOrder">Send design on WhatsApp <span>↗</span></button><button class="button button-light" id="downloadCake">Download preview ↓</button></div><p class="micro-note">This is a design preview, not a final product or price quote. Our team will confirm availability, details and pricing with you. To share the picture, attach the downloaded preview in WhatsApp.</p>
+        </div>
+        <div class="preview-panel"><div class="preview-top"><span>YOUR LIVE PREVIEW</span><span class="preview-live"><i></i> LIVE</span></div><div class="cake-stage"><div class="preview-sparkle sparkle-one">✦</div><div class="preview-sparkle sparkle-two">✧</div><canvas id="cakeCanvas" width="700" height="620" aria-label="Live illustration of your customised cake"></canvas></div><div class="preview-caption"><div><p id="previewFlavour">Chocolate · 1 kg</p><strong id="previewOccasion">A birthday made special</strong></div><span class="preview-heart">♡</span></div></div>
+      </div>
+    </section>
+
+    <section class="dessert-section section section-pad" id="desserts">
+      <div class="section-heading"><div><p class="eyebrow">BEYOND THE CAKE BOX</p><h2>Desserts & <em>little delights.</em></h2></div><p class="section-side-note">For tea-time cravings, thoughtful gifting or a treat-yourself kind of day.</p></div>
+      <div class="dessert-grid">
+        <article class="dessert-card dessert-wide"><img src="assets/brownies.webp" alt="Rich homemade chocolate brownies"><div><span>01 / CHOCOLATE LOVERS</span><h3>Brownies &<br>choco treats</h3><p>Deep, rich and delightfully indulgent.</p></div></article>
+        <article class="dessert-card"><img src="assets/dry-fruit-bites.webp" alt="Dry fruit bites and sweet treats"><div><span>02 / GIFTABLE BITES</span><h3>Dry fruit<br>delights</h3></div></article>
+        <article class="dessert-card"><img src="assets/dry-fruit-tea-cake.webp" alt="Homemade dry fruit tea cake"><div><span>03 / TEA-TIME FAVOURITE</span><h3>Tea cakes</h3></div></article>
+        <article class="dessert-card"><img src="assets/coffee-mug-cake.webp" alt="Coffee mug shaped cake"><div><span>04 / FUN & QUIRKY</span><h3>Theme treats</h3></div></article>
+        <article class="dessert-card"><img src="assets/celebration-hamper.webp" alt="Gift hamper with flowers and sweet treats"><div><span>05 / THOUGHTFUL GIFTING</span><h3>Sweet hampers</h3></div></article>
+      </div>
+      <p class="dessert-note">Availability and flavours may vary by branch and day. Message us for today's menu.</p>
+    </section>
+
+    <section class="story-band"><div class="story-inner"><div class="story-quote">“</div><p>We believe every cake has a story.<br><em>We just add the frosting.</em></p><a href="#locations">Come say hello <span>↗</span></a></div></section>
+
+    <section class="journal-section section section-pad" id="journal">
+      <div class="section-heading"><div><p class="eyebrow">NOTES FROM OUR LITTLE KITCHEN</p><h2>The sweet <em>journal.</em></h2></div><p class="section-side-note">Behind the bakes, flavour inspiration, celebration ideas and little stories from our kitchen.</p></div>
+      <div class="journal-grid" id="blogGrid">
+        <article class="journal-card"><div class="journal-photo"><img src="assets/fresh-fruit-cake.webp" alt="Fresh fruit cake"><span>BAKING NOTES</span></div><p class="journal-date">A LITTLE INSPIRATION</p><h3>How to choose a cake for your celebration</h3><p>Start with the people, the moment and a flavour everyone will remember.</p></article>
+        <article class="journal-card"><div class="journal-photo"><img src="assets/pink-floral-cake.webp" alt="Pink floral cake"><span>CAKE STORIES</span></div><p class="journal-date">MADE WITH LOVE</p><h3>The little details that make a cake feel personal</h3><p>A colour, a flower, a handwritten message — the details tell your story.</p></article>
+        <article class="journal-card"><div class="journal-photo"><img src="assets/brownies.webp" alt="Homemade brownies"><span>FROM THE KITCHEN</span></div><p class="journal-date">SOMETHING SWEET</p><h3>A little guide to dessert-table favourites</h3><p>Mix textures, keep portions easy to enjoy and always save room for brownies.</p></article>
+      </div>
+      <p class="journal-owner-note">New stories and updates are published by the bakery team.</p>
+    </section>
+
+    <section class="branches-section section-pad" id="locations">
+      <div class="branches-heading"><p class="eyebrow">TWO CITIES, ONE LOVE FOR CAKE</p><h2>Find your <em>nearest bakery.</em></h2><p>We're bringing a little sweetness to Indore and Jabalpur.</p></div>
+      <div class="branch-grid">
+        <article class="branch-card branch-jabalpur"><div class="branch-number">01</div><div><span>OUR JABALPUR BRANCH</span><h3>Jabalpur</h3><p id="jabalpurAddress">1880, Prem Nagar, Near Madan Mahal,<br>Shakti Nagar, Jabalpur, Madhya Pradesh</p><a href="https://www.google.com/maps/search/?api=1&query=1880%2C+Prem+Nagar%2C+Near+Madan+Mahal%2C+Shakti+Nagar%2C+Jabalpur" target="_blank" rel="noopener">Get directions ↗</a></div><div class="branch-flower">✿</div></article>
+        <article class="branch-card branch-indore"><div class="branch-number">02</div><div><span>OUR INDORE BRANCH</span><h3>Indore</h3><p id="indoreAddress">Visit our Indore branch.<br>Address details available on enquiry.</p><a href="#customize">Enquire about this branch ↗</a></div><div class="branch-flower">✿</div></article>
+      </div>
+    </section>
+
+    <section class="closing-cta"><div class="closing-ornament">✿</div><p class="eyebrow">LET'S MAKE SOMETHING SWEET</p><h2>Your next happy moment<br>starts <em>with a cake.</em></h2><a class="button button-cream" href="#customize">Start creating <span>↗</span></a></section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-main"><a class="footer-brand" href="#home"><img src="assets/logo.webp" alt="Anuradha's Cakes"><span><strong>Anuradha's Cakes</strong><small id="footerTagline">A celebration of flavours</small></span></a><div class="footer-links"><div><span>EXPLORE</span><a href="#cakes">Cakes</a><a href="#desserts">Desserts & more</a><a href="#seasonal">Seasonal collection</a></div><div><span>LET'S CONNECT</span><a href="#customize">Custom cake enquiry</a><a href="#journal">Our journal</a><a href="#locations">Our branches</a></div><div><span>FOR THE OWNER</span><a href="admin.html">Owner panel ↗</a><small>Private access only</small></div></div></div><div class="footer-bottom"><span>© <span id="year"></span> Anuradha's Cakes. Made with love.</span><span>INDORE · JABALPUR · MADE FOR YOUR MOMENTS</span><a href="#home">Back to top ↑</a></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>

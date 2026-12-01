@@ -1,0 +1,106 @@
+(() => {
+  const $ = s => document.querySelector(s);
+  const $$ = s => [...document.querySelectorAll(s)];
+  const toast = (msg) => { const el=$('#adminToast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3200); };
+  const escape = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const themes = [
+    ['signature','Signature / Everyday','#fff1f1'],['valentine','Valentine Week','#fbd3e2'],['christmas','Christmas','#e7d1cb'],['newyear','New Year','#e9d9df'],['diwali','Diwali','#f2d4a4'],['holi','Holi','#f8d5e7'],['rakhi','Raksha Bandhan','#f1d8dc'],['eid','Eid','#dfe9dd'],['birthday','Birthday','#f4d7e7'],['anniversary','Anniversary','#f1dadd'],['wedding','Wedding','#f4e5d9'],['baby','Baby Shower','#e1eef3'],['graduation','Graduation','#e3e3ef'],['mothers','Mother’s Day','#f4d9e4'],['fathers','Father’s Day','#dedbd2'],['teachers','Teacher’s Day','#eee4ca'],['friendship','Friendship Day','#f2dfdf'],['babybirthday','Kids’ Birthday','#e6e5f4'],['corporate','Corporate & Events','#e0e1e8'],['thankyou','Thank You','#f5e2df'],['getwell','Get Well Soon','#e1eadf'],['engagement','Engagement','#f2e0eb'],['seasonal','Seasonal Special','#eee7d3'],['gifting','Gifting','#f2e1d8'],['justbecause','Just Because','#f3e5dd']
+  ];
+  const presetData = [
+    ['signature','Signature / Everyday','BAKED WITH LOVE · MADE FOR YOUR MOMENTS','A little sweetness|goes a long way.','Thoughtfully crafted cakes for the moments you’ll remember forever.','Explore our cakes','assets/pink-floral-cake.webp'],
+    ['valentine','Valentine Week','A LITTLE LOVE, A LOT OF FROSTING','Say it with|something sweet.','Heart-led creations for love notes, date nights and all your favourite people.','Explore love notes','assets/heart-message-cake.webp'],
+    ['christmas','Christmas','A SEASON OF SPARKLE & SWEETNESS','Make the season|merry & delicious.','Bring everyone together with festive bakes, gifting boxes and celebration cakes.','See festive treats','assets/floral-name-cake.webp'],
+    ['newyear','New Year','A FRESH YEAR, A SWEET START','Here’s to|beautiful beginnings.','Celebrate the countdown, the new plans and every little win along the way.','Celebrate with us','assets/chocolate-fan-cake.webp'],
+    ['diwali','Diwali','LIGHT, LOVE & LITTLE SWEET MOMENTS','Let every|celebration glow.','Thoughtful festive cakes and sweet boxes made for sharing the joy.','Explore festive collection','assets/dry-fruit-bites.webp'],
+    ['holi','Holi','A LITTLE COLOUR, A LOT OF JOY','Let’s make|life colourful.','Bright cakes, playful flavours and sweet memories for the festival of colours.','See colourful bakes','assets/pokemon-cake.webp'],
+    ['rakhi','Raksha Bandhan','SIBLING LOVE, SERVED SWEET','A bond worth|celebrating.','A little sweetness for your favourite partner in crime.','Make it special','assets/heart-message-cake.webp'],
+    ['eid','Eid','SWEET WISHES FOR A JOYFUL EID','Gather, share|and savour.','Beautiful bakes for warm gatherings and generous celebrations.','Explore sweet boxes','assets/dry-fruit-tea-cake.webp'],
+    ['birthday','Birthday','MAKE A WISH · WE’LL BAKE THE MAGIC','A birthday|made unforgettable.','Big wishes deserve a cake that feels just as special.','Design a birthday cake','assets/boss-baby-cake.webp'],
+    ['anniversary','Anniversary','CELEBRATE THE LITTLE FOREVER','Love looks|good in layers.','Mark another beautiful year with a cake made just for two.','Create an anniversary cake','assets/floral-name-cake.webp'],
+    ['wedding','Wedding','FOR THE DAY THAT BECOMES YOUR STORY','A sweet start|to forever.','Elegant centrepieces and thoughtful dessert tables for your special day.','Plan your wedding cake','assets/pink-floral-cake.webp'],
+    ['baby','Baby Shower','A LITTLE ONE, A WHOLE LOT OF LOVE','Tiny toes,|sweet beginnings.','Soft colours and thoughtful details for a day full of happy tears.','Explore baby shower cakes','assets/boss-baby-cake.webp'],
+    ['graduation','Graduation','THE SWEET TASTE OF A BIG ACHIEVEMENT','You did it.|Now have cake.','Celebrate the hard work, the late nights and the next big chapter.','Celebrate your milestone','assets/chocolate-fan-cake.webp'],
+    ['mothers','Mother’s Day','FOR THE ONE WHO MAKES IT ALL SWEETER','A little thank you,|layered with love.','A thoughtful cake for the person who makes every day feel like home.','Make her day sweeter','assets/pink-floral-cake.webp'],
+    ['fathers','Father’s Day','FOR OUR EVERYDAY HEROES','A big slice|of appreciation.','Celebrate dad with a flavour and a design he’ll love.','Find his favourite','assets/chocolate-drip-tall.webp'],
+    ['teachers','Teacher’s Day','A SWEET THANK YOU TO THE ONES WHO GUIDE US','For the ones|who inspire.','A little appreciation, made extra special with cake.','Send a sweet thank you','assets/yellow-cream-cake.webp'],
+    ['friendship','Friendship Day','GOOD FRIENDS, BETTER DESSERTS','Friendship is|always in season.','Share a cake, share a laugh and make one more memory together.','Share the sweetness','assets/oreo-drip-cake.webp'],
+    ['babybirthday','Kids’ Birthday','BIG IMAGINATIONS DESERVE BIG CAKES','Their favourite|world, in frosting.','Characters, colours and playful details — made for little smiles.','Create a theme cake','assets/pokemon-cake.webp'],
+    ['corporate','Corporate & Events','MAKE YOUR NEXT GATHERING MEMORABLE','A little treat|for the whole team.','Thoughtful cakes and dessert spreads for launches, milestones and office moments.','Plan an event order','assets/chocolate-fan-cake.webp'],
+    ['thankyou','Thank You','SMALL GESTURE, BIG HEART','Say thank you|the sweetest way.','A delicious little reminder that someone is appreciated.','Send a sweet surprise','assets/white-cherry-cake.webp'],
+    ['getwell','Get Well Soon','SENDING A LITTLE EXTRA COMFORT','A sweet wish|for brighter days.','A warm, thoughtful treat to help someone feel loved.','Send a little care','assets/dry-fruit-tea-cake.webp'],
+    ['engagement','Engagement','A NEW CHAPTER TO CELEBRATE','The sweetest|“yes” ever.','Celebrate the promise, the ring and the beginning of forever.','Celebrate the yes','assets/floral-name-cake.webp'],
+    ['seasonal','Seasonal Special','LIMITED EDITION · FRESHLY MADE','A little magic|in every season.','Discover new flavours and limited-edition creations through the year.','Explore this season','assets/fresh-fruit-cake.webp'],
+    ['gifting','Gifting','WRAPPED UP WITH A LITTLE LOVE','Send someone|a sweet surprise.','Thoughtful cakes and dessert boxes for the people who matter.','Explore gifting','assets/celebration-hamper.webp'],
+    ['justbecause','Just Because','NO BIG REASON NEEDED','Make an ordinary|day delicious.','A little treat just because you can. That’s reason enough.','Pick a sweet treat','assets/brownies.webp']
+  ];
+  let db=null, currentUser=null, cache={products:[],banners:[],seasonal:[],blogs:[],settings:null};
+  const ready=Boolean(window.BAKERY_SUPABASE_URL&&window.BAKERY_SUPABASE_ANON_KEY&&window.supabase);
+  if(ready) db=window.supabase.createClient(window.BAKERY_SUPABASE_URL,window.BAKERY_SUPABASE_ANON_KEY);
+
+  function showSetup(){ $('#setupCard').classList.remove('hidden');$('#loginCard').classList.add('hidden'); }
+  function showLogin(){ $('#setupCard').classList.add('hidden');$('#loginCard').classList.remove('hidden');$('#dashboard').classList.add('hidden'); }
+  function showDashboard(){ $('#setupCard').classList.add('hidden');$('#loginCard').classList.add('hidden');$('#dashboard').classList.remove('hidden');$('#signedInAs').textContent=`Signed in as ${currentUser?.email||'authorised owner'}`; }
+  function checkError(error){if(error)throw error;}
+  async function ownerCheck(user){const {data,error}=await db.from('site_admins').select('user_id').eq('user_id',user.id).maybeSingle();checkError(error);if(!data)throw new Error('This account is not authorised as the bakery owner. Please sign in using the owner account.');}
+  async function uploadImage(file,folder){if(!file)return null;if(!file.type.startsWith('image/'))throw new Error('Please choose an image file.');if(file.size>8*1024*1024)throw new Error('Please use an image smaller than 8 MB.');const safe=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-');const path=`${folder}/${Date.now()}-${crypto.randomUUID()}-${safe}`;const {error}=await db.storage.from('bakery-media').upload(path,file,{cacheControl:'3600',upsert:false});checkError(error);return db.storage.from('bakery-media').getPublicUrl(path).data.publicUrl;}
+  async function fetchAll(){
+    const specs=[['products','products','sort_order'],['banners','banners','sort_order'],['seasonal','seasonal_collections','sort_order'],['blogs','blog_posts','created_at']];
+    for(const [key,table,order] of specs){const {data,error}=await db.from(table).select('*').order(order,{ascending:key!=='blogs'});checkError(error);cache[key]=data||[];}
+    const {data:settings,error}=await db.from('site_settings').select('*').eq('id','main').maybeSingle();checkError(error);cache.settings=settings;
+    renderAll();
+  }
+  function renderStats(){$('#statProducts').textContent=cache.products.length;$('#statBlogs').textContent=cache.blogs.length;$('#statBanners').textContent=cache.banners.length;$('#statSeasonal').textContent=cache.seasonal.length;}
+  function itemHTML(item,type){
+    const image=item.image_url||'assets/logo.webp';const active=type==='products'?(item.is_active?'Live':'Hidden'):type==='blogs'?(item.is_published?'Published':'Draft'):item.is_active===false?'Paused':'Live';
+    const title=item.name||item.title||item.label||'Untitled';const sub=type==='products'?`${item.category||''} · ${active}`:type==='blogs'?`${item.category||'Blog'} · ${active}`:`${item.theme||item.description||''} · ${active}`;
+    return `<article class="content-item"><img src="${escape(image)}" alt=""><div class="item-info"><b>${escape(title)}</b><small>${escape(sub)}</small></div><div class="item-actions"><button data-edit="${type}" data-id="${item.id}">Edit</button><button class="danger" data-delete="${type}" data-id="${item.id}">Delete</button></div></article>`;
+  }
+  function renderAll(){
+    renderStats();
+    $('#productsList').innerHTML=cache.products.length?cache.products.map(p=>itemHTML(p,'products')).join(''):'<div class="empty-state">No products yet. Add your first cake or dessert above.</div>';
+    $('#bannersList').innerHTML=cache.banners.length?cache.banners.map(b=>itemHTML(b,'banners')).join(''):'<div class="empty-state">No custom slides yet. Choose a theme above to start.</div>';
+    $('#seasonalList').innerHTML=cache.seasonal.length?cache.seasonal.map(s=>itemHTML(s,'seasonal')).join(''):'<div class="empty-state">No seasonal collections yet.</div>';
+    $('#blogsList').innerHTML=cache.blogs.length?cache.blogs.map(b=>itemHTML(b,'blogs')).join(''):'<div class="empty-state">No blog posts yet. Publish your first bakery story above.</div>';
+    bindListActions();
+    if(cache.settings){$('#settingTagline').value=cache.settings.tagline||'';$('#settingJabalpur').value=cache.settings.jabalpur_address||'1880, Prem Nagar, Near Madan Mahal, Shakti Nagar, Jabalpur, Madhya Pradesh';$('#settingIndore').value=cache.settings.indore_address||'';$('#settingWhatsapp').value=cache.settings.whatsapp_number||'';$('#settingEmail').value=cache.settings.contact_email||'';$('#settingOffer').value=cache.settings.offer_text||'';}
+  }
+  function bindListActions(){
+    $$('[data-edit]').forEach(btn=>btn.addEventListener('click',()=>editItem(btn.dataset.edit,btn.dataset.id)));
+    $$('[data-delete]').forEach(btn=>btn.addEventListener('click',()=>deleteItem(btn.dataset.delete,btn.dataset.id)));
+  }
+  function openTab(tab){$$('.admin-tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));$$('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===`tab-${tab}`));}
+  async function save(table,formData,id){let response;if(id)response=await db.from(table).update(formData).eq('id',id);else response=await db.from(table).insert(formData);checkError(response.error);toast('Saved successfully.');await fetchAll();}
+  async function deleteItem(type,id){if(!confirm('Delete this item from the website?'))return;const table={products:'products',banners:'banners',seasonal:'seasonal_collections',blogs:'blog_posts'}[type];const {error}=await db.from(table).delete().eq('id',id);checkError(error);toast('Item deleted.');await fetchAll();}
+  function editItem(type,id){const item=cache[type].find(x=>String(x.id)===String(id));if(!item)return;openTab(type);
+    if(type==='products'){$('#productId').value=item.id;$('#productName').value=item.name||'';$('#productCategory').value=item.category||'Celebration';$('#productDetail').value=item.detail||'';$('#productTag').value=item.tag||'';$('#productOrder').value=item.sort_order||10;$('#cancelProduct').classList.remove('hidden');}
+    if(type==='banners'){$('#bannerId').value=item.id;$('#bannerLabel').value=item.label||'';$('#bannerEyebrow').value=item.eyebrow||'';$('#bannerTitle').value=item.title||'';$('#bannerDescription').value=item.description||'';$('#bannerButton').value=item.button_text||'';$('#bannerLink').value=item.button_link||'#cakes';$('#bannerTheme').value=item.theme||'signature';$('#bannerOrder').value=item.sort_order||10;$('#bannerActive').checked=item.is_active!==false;$('#cancelBanner').classList.remove('hidden');}
+    if(type==='seasonal'){$('#seasonalId').value=item.id;$('#seasonalTitle').value=item.title||'';$('#seasonalDesc').value=item.description||'';$('#seasonalOrder').value=item.sort_order||10;$('#seasonalTheme').value=item.theme||'seasonal';$('#seasonalActive').checked=item.is_active!==false;$('#cancelSeasonal').classList.remove('hidden');}
+    if(type==='blogs'){$('#blogId').value=item.id;$('#blogTitle').value=item.title||'';$('#blogCategory').value=item.category||'';$('#blogExcerpt').value=item.excerpt||'';$('#blogBody').value=item.body||'';$('#blogPublished').checked=item.is_published!==false;$('#cancelBlog').classList.remove('hidden');}
+    window.scrollTo({top:$('#dashboard').offsetTop-20,behavior:'smooth'});
+  }
+  function resetForm(form,button){form.reset();const id=form.querySelector('input[type=hidden]');if(id)id.value='';if(button)button.classList.add('hidden');}
+  function setPreset(id){const p=presetData.find(x=>x[0]===id);if(!p)return;resetForm($('#bannerForm'),$('#cancelBanner'));$('#bannerLabel').value=p[1];$('#bannerEyebrow').value=p[2];$('#bannerTitle').value=p[3];$('#bannerDescription').value=p[4];$('#bannerButton').value=p[5];$('#bannerLink').value='#cakes';$('#bannerTheme').value=id;$('#bannerActive').checked=true;$('#bannerOrder').value=cache.banners.length*10+10;$('#bannerForm').scrollIntoView({behavior:'smooth',block:'center'});}
+  async function init(){
+    if(!ready){showSetup();return;}
+    $('#bannerTheme').innerHTML=themes.map(t=>`<option value="${t[0]}">${escape(t[1])}</option>`).join('');
+    $('#seasonalTheme').innerHTML=themes.map(t=>`<option value="${t[0]}">${escape(t[1])}</option>`).join('');
+    $('#bannerPresets').innerHTML=presetData.map(p=>`<button class="preset-button" type="button" data-preset="${p[0]}">${escape(p[1])}<small>Use this occasion theme ↗</small></button>`).join('');
+    $$('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>setPreset(btn.dataset.preset)));
+    $$('.admin-tabs button').forEach(btn=>btn.addEventListener('click',()=>openTab(btn.dataset.tab)));
+    $('#loginForm').addEventListener('submit',login);
+    $('#logoutButton').addEventListener('click',async()=>{await db.auth.signOut();currentUser=null;showLogin();toast('Signed out.');});
+    $('#productForm').addEventListener('submit',saveProduct);$('#cancelProduct').addEventListener('click',()=>resetForm($('#productForm'),$('#cancelProduct')));
+    $('#bannerForm').addEventListener('submit',saveBanner);$('#cancelBanner').addEventListener('click',()=>resetForm($('#bannerForm'),$('#cancelBanner')));
+    $('#seasonalForm').addEventListener('submit',saveSeasonal);$('#cancelSeasonal').addEventListener('click',()=>resetForm($('#seasonalForm'),$('#cancelSeasonal')));
+    $('#blogForm').addEventListener('submit',saveBlog);$('#cancelBlog').addEventListener('click',()=>resetForm($('#blogForm'),$('#cancelBlog')));
+    $('#settingsForm').addEventListener('submit',saveSettings);
+    try{const {data:{session}}=await db.auth.getSession();if(session){currentUser=session.user;await ownerCheck(currentUser);showDashboard();await fetchAll();}else showLogin();}catch(err){await db.auth.signOut();showLogin();$('#loginError').textContent=err.message;}
+  }
+  async function login(e){e.preventDefault();$('#loginError').textContent='';const email=$('#loginEmail').value.trim(),password=$('#loginPassword').value;const {data,error}=await db.auth.signInWithPassword({email,password});if(error){$('#loginError').textContent=error.message;return;}try{currentUser=data.user;await ownerCheck(currentUser);showDashboard();await fetchAll();toast('Welcome to your owner studio.');}catch(err){await db.auth.signOut();currentUser=null;$('#loginError').textContent=err.message;}}
+  async function saveProduct(e){e.preventDefault();try{let image_url=null;const file=$('#productImage').files[0];if(file)image_url=await uploadImage(file,'products');const id=$('#productId').value;const old=cache.products.find(p=>String(p.id)===id);const data={name:$('#productName').value.trim(),category:$('#productCategory').value,detail:$('#productDetail').value.trim(),tag:$('#productTag').value.trim(),sort_order:Number($('#productOrder').value)||10,is_active:true};if(image_url)data.image_url=image_url;else if(old?.image_url)data.image_url=old.image_url;await save('products',data,id);resetForm($('#productForm'),$('#cancelProduct'));}catch(err){toast(err.message);}}
+  async function saveBanner(e){e.preventDefault();try{let image_url=null;const file=$('#bannerImage').files[0];if(file)image_url=await uploadImage(file,'banners');const id=$('#bannerId').value;const old=cache.banners.find(p=>String(p.id)===id);const theme=$('#bannerTheme').value;const themeInfo=themes.find(t=>t[0]===theme);const data={label:$('#bannerLabel').value.trim(),eyebrow:$('#bannerEyebrow').value.trim(),title:$('#bannerTitle').value.trim(),description:$('#bannerDescription').value.trim(),button_text:$('#bannerButton').value.trim(),button_link:$('#bannerLink').value.trim()||'#cakes',theme,background:`linear-gradient(110deg,${themeInfo?.[2]||'#fff6eb'},#ffedf1 55%,#f5d9e2)`,sort_order:Number($('#bannerOrder').value)||10,is_active:$('#bannerActive').checked};if(image_url)data.image_url=image_url;else if(old?.image_url)data.image_url=old.image_url;else{const p=presetData.find(x=>x[0]===theme);if(p)data.image_url=p[6];}await save('banners',data,id);resetForm($('#bannerForm'),$('#cancelBanner'));}catch(err){toast(err.message);}}
+  async function saveSeasonal(e){e.preventDefault();try{const id=$('#seasonalId').value;const file=$('#seasonalImage').files[0];let image_url=file?await uploadImage(file,'seasonal'):null;const old=cache.seasonal.find(p=>String(p.id)===id);const theme=$('#seasonalTheme').value;const themeInfo=themes.find(t=>t[0]===theme);const data={title:$('#seasonalTitle').value.trim(),description:$('#seasonalDesc').value.trim(),theme,background:`linear-gradient(110deg,${themeInfo?.[2]||'#fff6eb'},#ffedf1 55%,#f5d9e2)`,sort_order:Number($('#seasonalOrder').value)||10,is_active:$('#seasonalActive').checked};if(image_url)data.image_url=image_url;else if(old?.image_url)data.image_url=old.image_url;await save('seasonal_collections',data,id);resetForm($('#seasonalForm'),$('#cancelSeasonal'));}catch(err){toast(err.message);}}
+  async function saveBlog(e){e.preventDefault();try{let image_url=null;const file=$('#blogImage').files[0];if(file)image_url=await uploadImage(file,'blogs');const id=$('#blogId').value;const old=cache.blogs.find(p=>String(p.id)===id);const data={title:$('#blogTitle').value.trim(),category:$('#blogCategory').value.trim(),excerpt:$('#blogExcerpt').value.trim(),body:$('#blogBody').value.trim(),is_published:$('#blogPublished').checked,date_label:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};if(image_url)data.image_url=image_url;else if(old?.image_url)data.image_url=old.image_url;await save('blog_posts',data,id);resetForm($('#blogForm'),$('#cancelBlog'));}catch(err){toast(err.message);}}
+  async function saveSettings(e){e.preventDefault();try{const data={id:'main',tagline:$('#settingTagline').value.trim(),jabalpur_address:$('#settingJabalpur').value.trim(),indore_address:$('#settingIndore').value.trim(),whatsapp_number:$('#settingWhatsapp').value.replace(/\D/g,''),contact_email:$('#settingEmail').value.trim(),offer_text:$('#settingOffer').value.trim(),updated_at:new Date().toISOString()};const {error}=await db.from('site_settings').upsert(data,{onConflict:'id'});checkError(error);toast('Website details updated.');await fetchAll();}catch(err){toast(err.message);}}
+  document.addEventListener('DOMContentLoaded',init);
+})();

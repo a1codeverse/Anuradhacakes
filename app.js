@@ -1,0 +1,237 @@
+(() => {
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const toast = (message) => {
+    const node = $('#toast'); if (!node) return;
+    node.textContent = message; node.classList.add('show');
+    clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('show'), 3600);
+  };
+  const defaultProducts = [
+    {id:'cricket',name:'The Match Day Cake',category:'Celebration',detail:'A sporty surprise for the biggest fan.',image:'assets/cricket-cake.webp',tag:'Made for fans'},
+    {id:'pokemon',name:'Character Wonderland',category:'Celebration',detail:'Bring their favourite characters to life.',image:'assets/pokemon-cake.webp',tag:'Kids favourite'},
+    {id:'bossbaby',name:'Little Boss Celebration',category:'Celebration',detail:'A fun cake for a very special little one.',image:'assets/boss-baby-cake.webp',tag:'Custom theme'},
+    {id:'floral',name:'Blush Garden Cake',category:'Premium',detail:'Soft florals and delicate finishing.',image:'assets/pink-floral-cake.webp',tag:'Bestseller style'},
+    {id:'chocodrip',name:'Chocolate Drip Dream',category:'Premium',detail:'Rich chocolate, cream and a little drama.',image:'assets/chocolate-drip-tall.webp',tag:'Chocolate love'},
+    {id:'oreo',name:'Cookies & Cream',category:'Premium',detail:'A dreamy finish for cookie lovers.',image:'assets/oreo-drip-cake.webp',tag:'Crowd favourite'},
+    {id:'chocofan',name:'Midnight Chocolate',category:'Premium',detail:'A striking two-tone chocolate finish.',image:'assets/chocolate-fan-cake.webp',tag:'Elegant finish'},
+    {id:'floralname',name:'Floral Name Cake',category:'Celebration',detail:'A personal message with a floral finish.',image:'assets/floral-name-cake.webp',tag:'Personalised'},
+    {id:'creamdrip',name:'Choco Cream Drip',category:'Premium',detail:'Silky cream and rich chocolate drips.',image:'assets/choco-cream-drip.webp',tag:'Chocolate favourite'},
+    {id:'heartmessage',name:'Sweetheart Message Cake',category:'Celebration',detail:'A little message wrapped in sweetness.',image:'assets/heart-message-cake.webp',tag:'Made personal'},
+    {id:'cherry',name:'Cherry Cloud Cake',category:'Premium',detail:'Soft cream, cherries and delicate finishing.',image:'assets/white-cherry-cake.webp',tag:'Classic favourite'},
+    {id:'chipcake',name:'Chocolate Chip Cake',category:'Premium',detail:'A golden bake with chocolate in every bite.',image:'assets/chocolate-chip-cake.webp',tag:'Rich & lovely'},
+    {id:'yellowcream',name:'Golden Swirl Cake',category:'Premium',detail:'A celebration cake with a sunshine finish.',image:'assets/yellow-cream-cake.webp',tag:'Elegant classic'},
+    {id:'fruit',name:'Fresh Fruit Celebration',category:'Premium',detail:'A bright, fruity and feel-good favourite.',image:'assets/fresh-fruit-cake.webp',tag:'Fresh & lovely'}
+  ];
+  const presets = [
+    {id:'signature',label:'Signature / Everyday',eyebrow:'BAKED WITH LOVE · MADE FOR YOUR MOMENTS',title:'A little sweetness|goes a long way.',description:'Thoughtfully crafted cakes for the moments you’ll remember forever.',button:'Explore our cakes',image:'assets/pink-floral-cake.webp',background:'linear-gradient(110deg,#fff6eb,#ffedf1 55%,#f5d9e2)',accent:'#e92e83'},
+    {id:'valentine',label:'Valentine Week',eyebrow:'A LITTLE LOVE, A LOT OF FROSTING',title:'Say it with|something sweet.',description:'Heart-led creations for love notes, date nights and all your favourite people.',button:'Explore love notes',image:'assets/heart-message-cake.webp',background:'linear-gradient(110deg,#fff0f2,#fad3df 55%,#f4b8ce)',accent:'#dd3477'},
+    {id:'christmas',label:'Christmas',eyebrow:'A SEASON OF SPARKLE & SWEETNESS',title:'Make the season|merry & delicious.',description:'Bring everyone together with festive bakes, gifting boxes and celebration cakes.',button:'See festive treats',image:'assets/floral-name-cake.webp',background:'linear-gradient(110deg,#f7eee2,#f3d7d9 55%,#e9c8c7)',accent:'#8e2639'},
+    {id:'newyear',label:'New Year',eyebrow:'A FRESH YEAR, A SWEET START',title:'Here’s to|beautiful beginnings.',description:'Celebrate the countdown, the new plans and every little win along the way.',button:'Celebrate with us',image:'assets/chocolate-fan-cake.webp',background:'linear-gradient(110deg,#f8f0e6,#f1e0df 55%,#dfc8d3)',accent:'#bd8f4a'},
+    {id:'diwali',label:'Diwali',eyebrow:'LIGHT, LOVE & LITTLE SWEET MOMENTS',title:'Let every|celebration glow.',description:'Thoughtful festive cakes and sweet boxes made for sharing the joy.',button:'Explore festive collection',image:'assets/dry-fruit-bites.webp',background:'linear-gradient(110deg,#fff4db,#f6dfcb 55%,#e8c1b7)',accent:'#c28a35'},
+    {id:'holi',label:'Holi',eyebrow:'A LITTLE COLOUR, A LOT OF JOY',title:'Let’s make|life colourful.',description:'Bright cakes, playful flavours and sweet memories for the festival of colours.',button:'See colourful bakes',image:'assets/pokemon-cake.webp',background:'linear-gradient(110deg,#fff4e8,#f8d8e5 50%,#d5e6e4)',accent:'#e14683'},
+    {id:'rakhi',label:'Raksha Bandhan',eyebrow:'SIBLING LOVE, SERVED SWEET',title:'A bond worth|celebrating.',description:'A little sweetness for your favourite partner in crime.',button:'Make it special',image:'assets/heart-message-cake.webp',background:'linear-gradient(110deg,#fff6e8,#f5dfd3 55%,#ead1e2)',accent:'#ba6681'},
+    {id:'eid',label:'Eid',eyebrow:'SWEET WISHES FOR A JOYFUL EID',title:'Gather, share|and savour.',description:'Beautiful bakes for warm gatherings and generous celebrations.',button:'Explore sweet boxes',image:'assets/dry-fruit-tea-cake.webp',background:'linear-gradient(110deg,#f6f1df,#e9e8d9 55%,#d9e5d9)',accent:'#8e9d79'},
+    {id:'birthday',label:'Birthday',eyebrow:'MAKE A WISH · WE’LL BAKE THE MAGIC',title:'A birthday|made unforgettable.',description:'Big wishes deserve a cake that feels just as special.',button:'Design a birthday cake',image:'assets/boss-baby-cake.webp',background:'linear-gradient(110deg,#fff3e9,#f5d8e7 55%,#e8dcf1)',accent:'#de4e91'},
+    {id:'anniversary',label:'Anniversary',eyebrow:'CELEBRATE THE LITTLE FOREVER',title:'Love looks|good in layers.',description:'Mark another beautiful year with a cake made just for two.',button:'Create an anniversary cake',image:'assets/floral-name-cake.webp',background:'linear-gradient(110deg,#fff3ed,#f4dfd9 55%,#eac8d4)',accent:'#b75a74'},
+    {id:'wedding',label:'Wedding',eyebrow:'FOR THE DAY THAT BECOMES YOUR STORY',title:'A sweet start|to forever.',description:'Elegant centrepieces and thoughtful dessert tables for your special day.',button:'Plan your wedding cake',image:'assets/pink-floral-cake.webp',background:'linear-gradient(110deg,#fff8ed,#f6e7dc 55%,#ecd5df)',accent:'#b78b64'},
+    {id:'baby',label:'Baby Shower',eyebrow:'A LITTLE ONE, A WHOLE LOT OF LOVE',title:'Tiny toes,|sweet beginnings.',description:'Soft colours and thoughtful details for a day full of happy tears.',button:'Explore baby shower cakes',image:'assets/boss-baby-cake.webp',background:'linear-gradient(110deg,#eef5f6,#f7e7ee 55%,#e5e3f2)',accent:'#91b8cb'},
+    {id:'graduation',label:'Graduation',eyebrow:'THE SWEET TASTE OF A BIG ACHIEVEMENT',title:'You did it.|Now have cake.',description:'Celebrate the hard work, the late nights and the next big chapter.',button:'Celebrate your milestone',image:'assets/chocolate-fan-cake.webp',background:'linear-gradient(110deg,#f8f1e9,#e7e6ef 55%,#d6dce9)',accent:'#9b7bba'},
+    {id:'mothers',label:'Mother’s Day',eyebrow:'FOR THE ONE WHO MAKES IT ALL SWEETER',title:'A little thank you,|layered with love.',description:'A thoughtful cake for the person who makes every day feel like home.',button:'Make her day sweeter',image:'assets/pink-floral-cake.webp',background:'linear-gradient(110deg,#fff2ec,#f7dce6 55%,#ead5e4)',accent:'#df7e9d'},
+    {id:'fathers',label:'Father’s Day',eyebrow:'FOR OUR EVERYDAY HEROES',title:'A big slice|of appreciation.',description:'Celebrate dad with a flavour and a design he’ll love.',button:'Find his favourite',image:'assets/chocolate-drip-tall.webp',background:'linear-gradient(110deg,#f3f1e9,#e6e0d7 55%,#d7dce3)',accent:'#988171'},
+    {id:'teachers',label:'Teacher’s Day',eyebrow:'A SWEET THANK YOU TO THE ONES WHO GUIDE US',title:'For the ones|who inspire.',description:'A little appreciation, made extra special with cake.',button:'Send a sweet thank you',image:'assets/yellow-cream-cake.webp',background:'linear-gradient(110deg,#fff7e8,#f0e7d4 55%,#e7d9df)',accent:'#c89a4e'},
+    {id:'friendship',label:'Friendship Day',eyebrow:'GOOD FRIENDS, BETTER DESSERTS',title:'Friendship is|always in season.',description:'Share a cake, share a laugh and make one more memory together.',button:'Share the sweetness',image:'assets/oreo-drip-cake.webp',background:'linear-gradient(110deg,#fff3e9,#f6d9d8 55%,#e6d6ed)',accent:'#d37f88'},
+    {id:'babybirthday',label:'Kids’ Birthday',eyebrow:'BIG IMAGINATIONS DESERVE BIG CAKES',title:'Their favourite|world, in frosting.',description:'Characters, colours and playful details — made for little smiles.',button:'Create a theme cake',image:'assets/pokemon-cake.webp',background:'linear-gradient(110deg,#eff8fb,#fae5ee 50%,#f9edcf)',accent:'#e5a23e'},
+    {id:'corporate',label:'Corporate & Events',eyebrow:'MAKE YOUR NEXT GATHERING MEMORABLE',title:'A little treat|for the whole team.',description:'Thoughtful cakes and dessert spreads for launches, milestones and office moments.',button:'Plan an event order',image:'assets/chocolate-fan-cake.webp',background:'linear-gradient(110deg,#f5f0e8,#e8e2df 55%,#d8d9e2)',accent:'#9b7d75'},
+    {id:'thankyou',label:'Thank You',eyebrow:'SMALL GESTURE, BIG HEART',title:'Say thank you|the sweetest way.',description:'A delicious little reminder that someone is appreciated.',button:'Send a sweet surprise',image:'assets/white-cherry-cake.webp',background:'linear-gradient(110deg,#fff6ed,#f7e0dc 55%,#e9dbe5)',accent:'#cb7890'},
+    {id:'getwell',label:'Get Well Soon',eyebrow:'SENDING A LITTLE EXTRA COMFORT',title:'A sweet wish|for brighter days.',description:'A warm, thoughtful treat to help someone feel loved.',button:'Send a little care',image:'assets/dry-fruit-tea-cake.webp',background:'linear-gradient(110deg,#f0f7ee,#f6e8e0 55%,#dce9e1)',accent:'#8baf90'},
+    {id:'engagement',label:'Engagement',eyebrow:'A NEW CHAPTER TO CELEBRATE',title:'The sweetest|“yes” ever.',description:'Celebrate the promise, the ring and the beginning of forever.',button:'Celebrate the yes',image:'assets/floral-name-cake.webp',background:'linear-gradient(110deg,#fff5ee,#f3dfe9 55%,#e6d8e8)',accent:'#c37b9a'},
+    {id:'seasonal',label:'Seasonal Special',eyebrow:'LIMITED EDITION · FRESHLY MADE',title:'A little magic|in every season.',description:'Discover new flavours and limited-edition creations through the year.',button:'Explore this season',image:'assets/fresh-fruit-cake.webp',background:'linear-gradient(110deg,#fff7e7,#f5e5db 55%,#e5e6d7)',accent:'#bc9861'},
+    {id:'gifting',label:'Gifting',eyebrow:'WRAPPED UP WITH A LITTLE LOVE',title:'Send someone|a sweet surprise.',description:'Thoughtful cakes and dessert boxes for the people who matter.',button:'Explore gifting',image:'assets/celebration-hamper.webp',background:'linear-gradient(110deg,#fff6ef,#f4dfe1 55%,#e7d8d1)',accent:'#c98a71'},
+    {id:'justbecause',label:'Just Because',eyebrow:'NO BIG REASON NEEDED',title:'Make an ordinary|day delicious.',description:'A little treat just because you can. That’s reason enough.',button:'Pick a sweet treat',image:'assets/brownies.webp',background:'linear-gradient(110deg,#fff8ec,#f1e3dc 55%,#ead5e5)',accent:'#bd887c'}
+  ];
+
+  let products = [...defaultProducts];
+  let activeFilter = 'all';
+  let slideIndex = 0;
+  let banners = [...presets];
+  let blogPosts = [];
+  let seasonal = [{title:'Christmas',description:'Festive tables, thoughtful gifting and limited-edition flavours — our seasonal collection brings a little extra magic to every occasion.',image_url:'assets/floral-name-cake.webp',background:'linear-gradient(110deg,#f7eee2,#f3d7d9 55%,#e9c8c7)'},{title:'New Year'},{title:"Valentine's"},{title:'Diwali'},{title:'Just because'}];
+  let selectedColour = '#f3a9bf';
+  let supabase = null;
+  const configReady = Boolean(window.BAKERY_SUPABASE_URL && window.BAKERY_SUPABASE_ANON_KEY && window.supabase);
+  if (configReady) supabase = window.supabase.createClient(window.BAKERY_SUPABASE_URL, window.BAKERY_SUPABASE_ANON_KEY);
+
+  function renderProducts() {
+    const filtered = activeFilter === 'all' ? products : products.filter(p => p.category === activeFilter);
+    const grid = $('#productGrid'); if (!grid) return;
+    grid.innerHTML = filtered.map(p => `
+      <article class="product-card">
+        <div class="product-photo"><img loading="lazy" src="${escapeAttr(p.image)}" alt="${escapeAttr(p.name)}"><span class="product-tag">${escapeHtml(p.tag || p.category)}</span></div>
+        <div class="product-info"><div><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.detail || p.category)}</p></div><button class="product-plus" data-custom="${escapeAttr(p.name)}" aria-label="Customise ${escapeAttr(p.name)}">+</button></div>
+      </article>`).join('');
+    $$('[data-custom]', grid).forEach(btn => btn.addEventListener('click', () => {
+      $('#cakeNotes').value = `Inspired by: ${btn.dataset.custom}`;
+      $('#customize').scrollIntoView({behavior:'smooth'}); toast(`${btn.dataset.custom} selected as your inspiration.`);
+    }));
+  }
+  function renderBanners() {
+    if (!banners.length) banners = [...presets];
+    const b = banners[slideIndex % banners.length];
+    $('#heroEyebrow').textContent = b.eyebrow || 'BAKED WITH LOVE';
+    $('#heroTitle').innerHTML = (b.title || 'A little sweetness|goes a long way.').split('|').map((line, i) => i === 1 ? `<em>${escapeHtml(line)}</em>` : escapeHtml(line)).join('<br>');
+    $('#heroDescription').textContent = b.description || '';
+    $('#heroButton').textContent = b.button || 'Explore our cakes';
+    $('#heroButton').href = b.link || '#cakes';
+    $('#heroBackground').style.background = b.background || 'linear-gradient(110deg,#fff6eb,#ffedf1 55%,#f5d9e2)';
+    $('#heroProduct').src = b.image || 'assets/pink-floral-cake.webp';
+    $('#heroProduct').alt = b.label || 'Featured cake';
+    $('#heroCounter').textContent = `${String(slideIndex + 1).padStart(2,'0')} / ${String(banners.length).padStart(2,'0')}`;
+    const dots = $('#heroDots');
+    dots.innerHTML = banners.map((_, i) => `<button class="${i===slideIndex?'active':''}" data-slide="${i}" aria-label="Show banner ${i+1}"></button>`).join('');
+    $$('[data-slide]', dots).forEach(d => d.addEventListener('click', () => { slideIndex = Number(d.dataset.slide); renderBanners(); resetSlideTimer(); }));
+  }
+  let slideTimer;
+  function resetSlideTimer() { clearInterval(slideTimer); slideTimer = setInterval(() => { slideIndex = (slideIndex + 1) % banners.length; renderBanners(); }, 6500); }
+  function renderSeasonal() {
+    $('#seasonalChips').innerHTML = seasonal.map(s => `<span>${escapeHtml(typeof s === 'string' ? s : s.title)}</span>`).join('');
+    const featured = seasonal.find(s => typeof s === 'object' && s) || null;
+    if (featured?.description) $('#seasonalDescription').textContent = featured.description;
+    if (featured?.image_url) $('#seasonalImage').src = featured.image_url;
+    if (featured?.background) $('#seasonal').style.background = featured.background;
+  }
+  function renderBlogs() {
+    if (!blogPosts.length) return;
+    $('#blogGrid').innerHTML = blogPosts.slice(0,6).map(post => `<article class="journal-card"><div class="journal-photo"><img loading="lazy" src="${escapeAttr(post.image || 'assets/pink-floral-cake.webp')}" alt="${escapeAttr(post.title)}"><span>${escapeHtml(post.category || 'FROM OUR KITCHEN')}</span></div><p class="journal-date">${escapeHtml(post.date_label || 'FROM THE BAKERY')}</p><h3>${escapeHtml(post.title)}</h3><p>${escapeHtml(post.excerpt || '')}</p>${post.body ? `<details class=\"journal-readmore\"><summary>Read the story ↗</summary><p>${escapeHtml(post.body).replace(/\n/g,'<br>')}</p></details>` : ''}</article>`).join('');
+  }
+  function escapeHtml(s='') { return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
+  function escapeAttr(s='') { return escapeHtml(s); }
+
+  async function loadRemoteContent() {
+    if (!supabase) return;
+    try {
+      const [p,b,s,sl,settings] = await Promise.all([
+        supabase.from('products').select('*').eq('is_active',true).order('sort_order'),
+        supabase.from('blog_posts').select('*').eq('is_published',true).order('created_at',{ascending:false}).limit(6),
+        supabase.from('seasonal_collections').select('*').eq('is_active',true).order('sort_order'),
+        supabase.from('banners').select('*').eq('is_active',true).order('sort_order'),
+        supabase.from('site_settings').select('*').eq('id','main').maybeSingle()
+      ]);
+      if (p.data?.length) products = p.data.map(x => ({...x, image:x.image_url || x.image || ''}));
+      if (b.data?.length) blogPosts = b.data.map(x => ({...x, image:x.image_url || x.image || ''}));
+      if (s.data?.length) seasonal = s.data.map(x => ({...x, image_url:x.image_url || 'assets/floral-name-cake.webp'}));
+      if (sl.data?.length) {
+        banners = sl.data.map(x => ({...x, label:x.label || x.title, eyebrow:x.eyebrow || 'BAKED WITH LOVE', title:x.title || x.headline, description:x.description, image:x.image_url || 'assets/pink-floral-cake.webp', background:x.background || 'linear-gradient(110deg,#fff6eb,#ffedf1 55%,#f5d9e2)', button:x.button_text || 'Explore our cakes', link:x.button_link || '#cakes'}));
+        slideIndex = 0; renderBanners(); resetSlideTimer();
+      }
+      if (settings.data) {
+        const cfg = settings.data;
+        if (cfg.tagline) { $('#brandTagline').textContent = cfg.tagline; $('#footerTagline').textContent = cfg.tagline; }
+        if (cfg.jabalpur_address) $('#jabalpurAddress').textContent = cfg.jabalpur_address;
+        if (cfg.indore_address) $('#indoreAddress').textContent = cfg.indore_address;
+        if (cfg.offer_text) $('#announcementText').textContent = cfg.offer_text;
+        if (cfg.whatsapp_number) window.BAKERY_WHATSAPP_NUMBER = cfg.whatsapp_number;
+      }
+      renderProducts(); renderBlogs(); renderSeasonal();
+    } catch (err) { console.warn('Could not load live bakery content:', err.message); }
+  }
+
+  function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();if(typeof ctx.roundRect==='function')ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill();}
+  function cakeDraw() {
+    const canvas = $('#cakeCanvas'); if (!canvas) return;
+    const ctx = canvas.getContext('2d'); const W=700,H=620; ctx.clearRect(0,0,W,H);
+    const flavour=$('#cakeFlavour').value, size=$('#cakeSize').value, tiers=$('#cakeTiers').value, shape=$('#cakeShape').value;
+    const finish=$('#cakeFinish').value, message=$('#cakeMessage').value.trim() || 'Made with love';
+    const tierCount = tiers.startsWith('3') ? 3 : tiers.startsWith('2') ? 2 : 1;
+    const baseColor = selectedColour;
+    const sideColor = shade(baseColor, -12);
+    const cakeW = shape==='Square' ? 360 : 370;
+    const isHeart=shape==='Heart';
+    ctx.save();
+    // ambient shadow / cake board
+    ctx.fillStyle='rgba(86,39,48,.12)'; ctx.beginPath(); ctx.ellipse(350,510,225,31,0,0,Math.PI*2); ctx.fill();
+    const board=ctx.createLinearGradient(150,0,550,0); board.addColorStop(0,'#c99d62');board.addColorStop(.5,'#f4d89e');board.addColorStop(1,'#b9854d');
+    ctx.fillStyle=board; ctx.beginPath();ctx.ellipse(350,493,226,30,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#f9e8ca';ctx.beginPath();ctx.ellipse(350,487,206,22,0,0,Math.PI*2);ctx.fill();
+    let widths=tierCount===3?[245,300,355]:tierCount===2?[290,365]:[385];
+    let heights=tierCount===3?[95,105,115]:tierCount===2?[110,135]:[165];
+    let startY=465;
+    const drawTier=(w,h,y,index)=>{
+      const x=350-w/2;
+      const grd=ctx.createLinearGradient(x,y,x+w,y+h);grd.addColorStop(0,shade(baseColor,12));grd.addColorStop(.48,baseColor);grd.addColorStop(1,sideColor);
+      ctx.fillStyle=grd;
+      if(isHeart){
+        ctx.beginPath();ctx.moveTo(350,y+h*.15);ctx.bezierCurveTo(350-w*.38,y-h*.18,x-w*.08,y+h*.1,x+w*.1,y+h*.47);ctx.bezierCurveTo(350+w*.35,y+h*.78,350+w*.3,y+h*.25,350,y+h*.15);ctx.fill();
+      } else {roundedRect(ctx,x,y,w,h,index===0?22:18);}
+      // top surface
+      ctx.fillStyle=shade(baseColor,24);ctx.beginPath();ctx.ellipse(350,y,w/2,Math.max(26,h*.22),0,0,Math.PI*2);ctx.fill();
+      // texture strokes
+      ctx.strokeStyle='rgba(255,255,255,.26)';ctx.lineWidth=4;
+      for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(x+8,y+34+k*14);ctx.bezierCurveTo(x+w*.25,y+40+k*14,x+w*.65,y+29+k*14,x+w-8,y+34+k*14);ctx.stroke();}
+      // frosting drips
+      ctx.fillStyle=baseColor;
+      for(let k=0;k<7;k++){let dx=x+24+k*(w-48)/6;ctx.beginPath();ctx.moveTo(dx-9,y+11);ctx.quadraticCurveTo(dx,y+35+((k%3)*7),dx+9,y+12);ctx.closePath();ctx.fill();}
+      // top border pearls
+      ctx.fillStyle='#fff9f4';for(let k=0;k<12;k++){const a=Math.PI*(1+k/12);const px=350+Math.cos(a)*(w/2-14),py=y+Math.sin(a)*22;ctx.beginPath();ctx.arc(px,py,3.2,0,Math.PI*2);ctx.fill();}
+    };
+    for(let i=0;i<tierCount;i++){const y=startY-heights.slice(0,i+1).reduce((a,b)=>a+b,0);drawTier(widths[i],heights[i],y,i);}
+    // topper message, stylised icing
+    const topY=startY-heights.reduce((a,b)=>a+b,0);
+    const topGradient=ctx.createLinearGradient(245,topY,455,topY+70);topGradient.addColorStop(0,'rgba(255,255,255,.90)');topGradient.addColorStop(1,'rgba(255,255,255,.06)');
+    ctx.fillStyle=topGradient;ctx.beginPath();ctx.ellipse(350,topY+4,widths[0]/2-10,25,0,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff8f0';
+    for(let k=0;k<8;k++){const x=260+k*25;ctx.beginPath();ctx.arc(x,topY+2+Math.sin(k)*7,5,0,Math.PI*2);ctx.fill();}
+    // cherry + tiny sprinkles
+    ctx.fillStyle='#b92e4d';ctx.beginPath();ctx.arc(350,topY-10,11,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#537a49';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(350,topY-18);ctx.quadraticCurveTo(359,topY-35,365,topY-28);ctx.stroke();
+    ctx.fillStyle='#d4ad71';for(let i=0;i<32;i++){const a=i*2.399,r=20+(i%5)*15,x=350+Math.cos(a)*r,y=topY+Math.sin(a)*r*.44;ctx.beginPath();ctx.arc(x,y,2.1,0,Math.PI*2);ctx.fill();}
+    // Message plaque overlay
+    ctx.fillStyle='rgba(255,249,241,.92)';roundedRect(ctx,255,topY+29,190,31,9);
+    ctx.fillStyle='#692032';ctx.font='600 16px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(message.slice(0,26),350,topY+44,176);
+    // finishing type marker
+    ctx.fillStyle='rgba(66,35,40,.67)';ctx.font='12px Arial';ctx.textAlign='center';ctx.fillText(finish.toUpperCase(),350,560);
+    ctx.restore();
+    $('#previewFlavour').textContent=`${flavour} · ${size}`;
+    $('#previewOccasion').textContent=`A ${$('#cakeOccasion').value.toLowerCase()} made special`;
+  }
+  function shade(hex,percent){const n=parseInt(hex.replace('#',''),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;const t=percent<0?0:255,p=Math.abs(percent)/100;r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return `rgb(${r},${g},${b})`;}
+  function cakeSummary() {
+    return {
+      flavour:$('#cakeFlavour').value,size:$('#cakeSize').value,shape:$('#cakeShape').value,tiers:$('#cakeTiers').value,
+      finish:$('#cakeFinish').value,occasion:$('#cakeOccasion').value,colour:selectedColour,message:$('#cakeMessage').value.trim(),
+      name:$('#customerName').value.trim(),phone:$('#customerPhone').value.trim(),branch:$('#cakeBranch').value,date:$('#cakeDate').value,notes:$('#cakeNotes').value.trim()
+    };
+  }
+  function summaryText(s) {
+    return `Hello Anuradha's Cakes! I'd like to enquire about a customised cake.\n\nCUSTOM CAKE DETAILS\n• Flavour: ${s.flavour}\n• Size: ${s.size}\n• Shape: ${s.shape}\n• Tiers: ${s.tiers}\n• Finish: ${s.finish}\n• Occasion: ${s.occasion}\n• Main colour: ${s.colour}\n• Cake message: ${s.message || 'Not specified'}\n\nCUSTOMER DETAILS\n• Name: ${s.name}\n• Phone: ${s.phone}\n• Branch: ${s.branch}\n• Required date: ${s.date || 'To be discussed'}\n• Extra details: ${s.notes || 'None'}\n\nI have downloaded the cake design preview and will attach it here. Please confirm availability, final design and price.`;
+  }
+  function downloadPreview() {
+    cakeDraw(); const canvas=$('#cakeCanvas');
+    canvas.toBlob(blob=>{if(!blob){toast('Preview could not be downloaded.');return;}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='anuradhas-cakes-custom-design.png';a.click();URL.revokeObjectURL(url);toast('Your cake preview has been downloaded.');},'image/png');
+  }
+  function sendOrder() {
+    const s=cakeSummary();
+    if(!s.name){toast('Please enter your name first.');$('#customerName').focus();return;}
+    if(!s.phone || s.phone.replace(/\D/g,'').length<10){toast('Please enter a valid 10-digit phone number.');$('#customerPhone').focus();return;}
+    if(s.date && new Date(s.date+'T00:00:00') < new Date(new Date().toDateString())){toast('Please choose today or a future date.');$('#cakeDate').focus();return;}
+    downloadPreview();
+    const number=(window.BAKERY_WHATSAPP_NUMBER||'').replace(/\D/g,'');
+    const url=number ? `https://wa.me/${number}?text=${encodeURIComponent(summaryText(s))}` : `https://wa.me/?text=${encodeURIComponent(summaryText(s))}`;
+    window.open(url,'_blank','noopener,noreferrer');
+    toast('WhatsApp is opening. Attach the downloaded cake preview before sending.');
+  }
+
+  function init() {
+    $('#year').textContent=new Date().getFullYear();
+    const menu=$('#menuToggle');menu.addEventListener('click',()=>{const isOpen=$('#mainNav').classList.toggle('open');menu.setAttribute('aria-expanded',String(isOpen));});
+    $$('#mainNav a').forEach(a=>a.addEventListener('click',()=>{$('#mainNav').classList.remove('open');menu.setAttribute('aria-expanded','false');}));
+    $$('#productFilters button').forEach(btn=>btn.addEventListener('click',()=>{$$('#productFilters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeFilter=btn.dataset.filter;renderProducts();}));
+    $('#heroPrev').addEventListener('click',()=>{slideIndex=(slideIndex-1+banners.length)%banners.length;renderBanners();resetSlideTimer();});
+    $('#heroNext').addEventListener('click',()=>{slideIndex=(slideIndex+1)%banners.length;renderBanners();resetSlideTimer();});
+    $$('#customize select,#customize input,#customize textarea').forEach(el=>el.addEventListener('input',cakeDraw));
+    $$('#colourSwatches .swatch').forEach(btn=>btn.addEventListener('click',()=>{$$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));btn.classList.add('active');selectedColour=btn.dataset.colour;cakeDraw();}));
+    $('#downloadCake').addEventListener('click',downloadPreview);
+    $('#sendCustomOrder').addEventListener('click',sendOrder);
+    $('#cakeDate').min=new Date().toISOString().slice(0,10);
+    renderProducts();renderBanners();renderSeasonal();cakeDraw();resetSlideTimer();loadRemoteContent();
+  }
+  document.addEventListener('DOMContentLoaded',init);
+})();
