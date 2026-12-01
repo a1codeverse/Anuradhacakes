@@ -165,6 +165,10 @@ newbaby:["#f0f3f5","#dfd7e8","#7b718f","#c7a5b1"]
     {id:"congratulations",label:"Congratulations",eyebrow:"EVERY WIN DESERVES A CELEBRATION",title:"Celebrate every|little big win.",description:"Mark promotions, milestones and happy news with something sweet.",button:"Celebrate a milestone",image:"assets/white-cherry-cake.webp",background:"linear-gradient(110deg,#fff3e6,#ead4ac 55%,#fffaf0)"},
     {id:"newbaby",label:"New Baby Welcome",eyebrow:"A NEW LITTLE LOVE HAS ARRIVED",title:"Welcome the newest|bundle of joy.",description:"Celebrate a growing family with a thoughtful cake and sweet treats.",button:"Celebrate the new arrival",image:"assets/pink-floral-cake.webp",background:"linear-gradient(110deg,#f0f3f5,#dfd7e8 55%,#fffaf0)"}
   );
+  const customCakePreset=catalog.find(item=>item.id==='customcake');
+  if(customCakePreset) customCakePreset.image='assets/heart-message-cake.webp';
+  const cakesPreset=catalog.find(item=>item.id==='cakes');
+  if(cakesPreset) cakesPreset.gallery=['assets/brownies.webp','assets/dry-fruit-bites.webp','assets/celebration-hamper.webp'];
   let serial=0;
   function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
   function get(id){
