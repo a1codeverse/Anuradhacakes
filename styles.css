@@ -130,3 +130,38 @@
   .hero-background,.hero-artwork .theme-art-svg,.hero-artwork .hero-theme-svg,.hero.is-special-slide .hero-orbit,.hero.is-special-slide .hero-theme-svg{animation:none!important}
   .hero.slide-transition .hero-copy,.hero.slide-transition .hero-artwork{animation:none!important}
 }
+
+
+/* Real cake and dessert photos for the five permanent homepage slides */
+.hero-photo-card,.hero-photo-collage{position:relative;width:100%;height:100%;min-height:370px;overflow:hidden;border-radius:24px;border:1px solid rgba(184,137,80,.46);background:radial-gradient(ellipse at 50% 40%,#fffefa 0%,#f5e7dc 65%,#e9d8cf 100%);box-shadow:0 28px 70px rgba(82,38,35,.16)}
+.hero-photo-card{display:grid;place-items:center;padding:18px}
+.hero-photo-card:before,.hero-photo-collage:before{content:"";position:absolute;inset:9px;border:1px solid rgba(197,157,101,.42);border-radius:17px;pointer-events:none;z-index:2}
+.hero-photo-card img{width:100%;height:100%;max-height:438px;object-fit:contain;object-position:center;display:block;filter:drop-shadow(0 20px 18px rgba(61,34,29,.15));transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.hero-artwork:hover .hero-photo-card img{transform:scale(1.035) translateY(-4px)}
+.hero-photo-signature{position:absolute;z-index:3;left:50%;bottom:15px;transform:translateX(-50%);white-space:nowrap;padding:7px 13px;background:rgba(255,250,241,.9);border:1px solid rgba(190,145,83,.55);border-radius:30px;color:#805139;font-size:7px;font-weight:700;letter-spacing:.19em;box-shadow:0 5px 16px rgba(76,42,31,.08)}
+.hero-photo-signature i{font-style:normal;color:#c2934e;margin:0 5px}
+.hero-photo-collage{display:grid;grid-template-columns:1.3fr .72fr;gap:12px;padding:18px;background:linear-gradient(145deg,#fff9f0,#efdfd1)}
+.hero-photo-main,.hero-photo-tile{position:relative;overflow:hidden;border-radius:15px;background:radial-gradient(ellipse,#fff 0%,#f5e6dc 78%);border:1px solid rgba(184,137,80,.32)}
+.hero-photo-main{display:grid;place-items:center;padding:10px}
+.hero-photo-main img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 15px rgba(59,31,29,.14));transition:transform .8s}
+.hero-photo-stack{display:grid;grid-template-rows:1fr 1fr;gap:12px;min-height:0}
+.hero-photo-tile{padding:7px;display:grid;place-items:center}
+.hero-photo-tile img{width:100%;height:100%;object-fit:contain;transition:transform .7s}
+.hero-artwork:hover .hero-photo-main img,.hero-artwork:hover .hero-photo-tile img{transform:scale(1.045)}
+.hero-photo-collage .hero-photo-signature{bottom:14px}
+@media(max-width:800px){
+ .hero-photo-card,.hero-photo-collage{min-height:280px;max-height:320px;border-radius:19px}
+ .hero-photo-card{padding:12px}
+ .hero-photo-card img{max-height:295px}
+ .hero-photo-collage{gap:8px;padding:12px;grid-template-columns:1.25fr .72fr}
+ .hero-photo-stack{gap:8px}
+ .hero-photo-signature{font-size:6px;bottom:10px;padding:6px 10px}
+}
+@media(max-width:520px){
+ .hero-photo-card,.hero-photo-collage{min-height:245px;max-height:270px;border-radius:16px}
+ .hero-photo-card img{max-height:245px}
+ .hero-photo-collage{padding:9px;gap:7px}
+ .hero-photo-stack{gap:7px}
+ .hero-photo-card:before,.hero-photo-collage:before{inset:6px}
+ .hero-photo-signature{font-size:5px;letter-spacing:.14em;padding:5px 8px}
+}
