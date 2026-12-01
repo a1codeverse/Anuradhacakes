@@ -28,6 +28,7 @@
     ['gifting','Gifting','#f2e1d8'],
     ['justbecause','Just Because','#f3e5dd']
   ];
+  themes.push(...(window.BakeryThemeArt?.catalog||[]).map(p=>[p.id,p.label,p.background]));
   const presetData = [
     ['signature','Signature / Everyday','BAKED WITH LOVE · MADE FOR YOUR MOMENTS','A little sweetness|goes a long way.','Thoughtfully crafted cakes for the moments you’ll remember forever.','Explore our cakes','assets/pink-floral-cake.webp'],
     ['valentine','Valentine Week','A LITTLE LOVE, A LOT OF FROSTING','Say it with|something sweet.','Heart-led creations for love notes, date nights and all your favourite people.','Explore love notes','assets/heart-message-cake.webp'],
@@ -53,6 +54,8 @@
     ['gifting','Gifting','WRAPPED UP WITH A LITTLE LOVE','Send someone|a sweet surprise.','Thoughtful cakes and dessert boxes for the people who matter.','Explore gifting','assets/celebration-hamper.webp'],
     ['justbecause','Just Because','NO BIG REASON NEEDED','Make an ordinary|day delicious.','A little treat just because you can. That’s reason enough.','Pick a sweet treat','assets/brownies.webp']
   ];
+  presetData.push(...(window.BakeryThemeArt?.catalog||[]).map(p=>[p.id,p.label,p.eyebrow,p.title,p.description,p.button,p.image]));
+
   const themeArt = {
     signature:'✧',valentine:'♥',christmas:'❄',newyear:'✦',diwali:'🪔',holi:'✿',rakhi:'∞',eid:'☾',
     birthday:'✺',anniversary:'♡',wedding:'❀',baby:'☁',mothers:'🌷',fathers:'★',teachers:'✎',
@@ -68,59 +71,131 @@
   function saveDemo(d){localStorage.setItem(DEMO_KEY,JSON.stringify(d));}
   function showDemoPanel(){
     $('#setupCard').classList.add('hidden');$('#loginCard').classList.add('hidden');$('#dashboard').classList.remove('hidden');
-    let state=readDemo();
-    if(!Array.isArray(state.banners)) state.banners=[];
-    state.banners=state.banners.filter(s=>s.theme!=='graduation'&&s.theme!=='getwell');
-    if(state.selectedTheme==='graduation'||state.selectedTheme==='getwell')state.selectedTheme='signature';
+    const CORE_IDS=['birthday','anniversary','customcake','cakes','signature'];
     const getPreset=id=>presetData.find(p=>p[0]===id);
-    // Migrate settings saved by the earlier demo panel, which stored one theme instead of a slide list.
-    if(!state.banners.length && state.theme){
-      const previous=getPreset(state.theme);
-      if(previous) state.banners=[{theme:state.theme,title:state.title||previous[3],description:state.description||previous[4],bannerImage:state.bannerImage||''}];
-    }
-    // Migrate older demo browsers to the current three-slide starter set exactly once.
-    // Keep any occasion slides the owner has already added.
-    if(state.slidesInitializedVersion!==2){
-      ['signature','birthday','seasonal'].forEach(id=>{
-        if(!state.banners.some(x=>x.theme===id)){
-          const p=getPreset(id);if(p)state.banners.push({theme:id,title:p[3],description:p[4],art:themeArt[id]||'✧'});
-        }
-      });
-      state.slidesInitialized=true;
-      state.slidesInitializedVersion=2;
-      saveDemo(state);
-    }
-    let selected=state.selectedTheme || state.theme || state.banners[0]?.theme || 'signature';
-    const ensureSlide=id=>{
-      let slide=state.banners.find(x=>x.theme===id);
-      if(!slide){const p=getPreset(id);if(!p)return null;slide={theme:id,title:p[3],description:p[4],art:themeArt[id]||'✧'};}
-      // The selected theme is always first, so it appears immediately on homepage refresh.
-      state.banners=[slide,...state.banners.filter(x=>x.theme!==id)];
-      selected=id;state.selectedTheme=id;state.theme=id;saveDemo(state);return slide;
+    const makeSlide=(id,saved={})=>{
+      const p=getPreset(id);
+      return {theme:id,title:saved.title||p?.[3]||'',description:saved.description||p?.[4]||'',button:saved.button||p?.[5]||'Explore our cakes',link:saved.link||'#cakes',bannerImage:saved.bannerImage||''};
     };
+    let state=readDemo();
+    const legacy=Array.isArray(state.banners)?state.banners.filter(x=>x&&x.theme):[];
+    if(!legacy.length&&state.theme) legacy.push({theme:state.theme,title:state.title,description:state.description,bannerImage:state.bannerImage});
+    const legacyMap=new Map(legacy.map(x=>[x.theme,x]));
+    if(!Array.isArray(state.evergreenBanners)){
+      state.evergreenBanners=CORE_IDS.map(id=>makeSlide(id,legacyMap.get(id)||{}));
+    }else{
+      state.evergreenBanners=CORE_IDS.map(id=>makeSlide(id,state.evergreenBanners.find(x=>x.theme===id)||legacyMap.get(id)||{}));
+    }
+    if(!state.specialBanner){
+      const chosen=legacy.find(x=>!CORE_IDS.includes(x.theme)&&x.theme===(state.selectedTheme||state.theme));
+      state.specialBanner=chosen?{...makeSlide(chosen.theme,chosen),enabled:true,startDate:'',endDate:''}:{theme:'newyear',enabled:false,startDate:'',endDate:''};
+    }else{
+      state.specialBanner={...makeSlide(state.specialBanner.theme||'newyear',state.specialBanner),...state.specialBanner};
+    }
+    state.bannerSystemVersion=1;
+    saveDemo(state);
+    let selectedCore='birthday';
+    const specialOptions=presetData.filter(p=>!CORE_IDS.includes(p[0]));
+    const isSpecialActive=sp=>{
+      if(!sp||!sp.enabled)return false;
+      const d=new Date(),today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+      return (!sp.startDate||sp.startDate<=today)&&(!sp.endDate||sp.endDate>=today);
+    };
+    const imagePreview=(theme,image,cls='theme-art-large')=>image
+      ? `<div class="${cls}"><img src="${escape(image)}" alt="Custom banner preview"></div>`
+      : `<div class="${cls}">${window.BakeryThemeArt?window.BakeryThemeArt.svg(theme,"theme-art-large-svg"):`<span>${themeArt[theme]||"✧"}</span>`}</div>`;
+    const readImage=file=>new Promise((resolve,reject)=>{
+      if(!file){resolve(null);return;}
+      if(!file.type.startsWith('image/')){reject(new Error('Please choose an image file.'));return;}
+      if(file.size>650000){reject(new Error('For this browser-only demo, please use an image under 650 KB.'));return;}
+      const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Could not read the selected image.'));reader.readAsDataURL(file);
+    });
     const draw=()=>{
-      state=readDemo();if(!Array.isArray(state.banners))state.banners=[];
-      if(!state.banners.length)ensureSlide('signature');
-      const current=state.banners.find(x=>x.theme===selected)||state.banners[0];selected=current.theme;
-      const p=getPreset(selected);
+      state=readDemo();
+      const core=state.evergreenBanners.find(x=>x.theme===selectedCore)||makeSlide(selectedCore);
+      const cp=getPreset(selectedCore);
+      const sp=state.specialBanner||{theme:'newyear',enabled:false};
+      const activeCount=5+(isSpecialActive(sp)?1:0);
       $('#signedInAs').textContent='DEMO PREVIEW · Same browser only · Not connected to live database';
       $('#dashboard').innerHTML=`
-        <div class="demo-top"><div><p class="eyebrow">ANURADHA'S CAKES · OWNER STUDIO</p><h1>Make your website <em>beautiful.</em></h1><p class="muted">Manage your homepage look and preview the rotating banner slides.</p></div><button id="demoReset" class="ghost-btn">Reset demo</button></div>
-        <div class="demo-warning"><strong>Demo mode</strong><span>Changes save in this browser only. To publish changes for every visitor, connect the Supabase database first.</span></div>
-        <section class="demo-section"><div class="demo-section-head"><div><p class="eyebrow">BRAND IDENTITY</p><h2>Website details</h2></div></div><div class="demo-brand-grid"><label>Website tagline<input id="demoTagline" value="${escape(state.tagline||'A celebration of flavours')}"></label><label>Announcement / offer<input id="demoOffer" value="${escape(state.offer||'')}" placeholder="Festive orders are now open"></label><button class="primary-btn" id="demoSaveBrand">Save details</button></div></section>
-        <section class="demo-section"><div class="demo-section-head"><div><p class="eyebrow">HOMEPAGE EXPERIENCE</p><h2>Sliding banner studio</h2><p class="muted">Choose multiple occasion themes. The website will rotate through every selected slide automatically.</p></div><span class="demo-count">${state.banners.length} slide${state.banners.length===1?'':'s'} selected</span></div>
-          <div class="demo-theme-grid">${presetData.map(t=>`<button type="button" class="demo-theme-card ${state.banners.some(x=>x.theme===t[0])?'is-added':''} ${selected===t[0]?'is-selected':''}" data-demo-theme="${t[0]}"><div class="theme-art-thumb">${window.BakeryThemeArt ? window.BakeryThemeArt.svg(t[0], "theme-art-thumb-svg") : `<span>${themeArt[t[0]]||"✧"}</span>`}</div><b>${escape(t[1])}</b><small>${selected===t[0]?'FIRST SLIDE · SELECTED':state.banners.some(x=>x.theme===t[0])?'IN SLIDER':'ADD TO SLIDER'}</small></button>`).join('')}</div>
-          <div class="demo-editor"><div class="demo-editor-head"><div><p class="eyebrow">EDIT SELECTED SLIDE</p><h3>${escape(p?.[1]||'Banner slide')}</h3></div><button id="demoRemoveSlide" class="ghost-btn">Remove slide</button></div>
-            <div class="demo-editor-grid"><label>Banner heading<input id="demoTitle" value="${escape(current.title||p?.[3]||'')}"></label><label>Banner description<textarea id="demoDescription" rows="3">${escape(current.description||p?.[4]||'')}</textarea></label><label>Banner image<input id="demoBannerImage" type="file" accept="image/*"></label><div class="demo-image-preview"><div class="theme-art-large" style="--theme-bg:${themes.find(x=>x[0]===selected)?.[2]||"#f7e2e8"}">${current.bannerImage?`<img src="${escape(current.bannerImage)}" alt="Custom banner artwork">`:window.BakeryThemeArt ? window.BakeryThemeArt.svg(selected, "theme-art-large-svg") : `<span>${themeArt[selected]||"✧"}</span>`}</div><span>Designed occasion artwork</span></div></div>
-            <button class="primary-btn" id="demoSaveSlide">Save this slide</button>
+        <div class="demo-top"><div><p class="eyebrow">ANURADHA'S CAKES · OWNER STUDIO</p><h1>Make your website <em>beautiful.</em></h1><p class="muted">Five always-on homepage slides, plus one seasonal feature that takes the first position.</p></div><button id="demoReset" class="ghost-btn">Reset demo</button></div>
+        <div class="demo-warning"><strong>Demo mode</strong><span>Changes save in this browser only. This is for the client preview; connect Supabase later for shared live updates.</span></div>
+        <section class="demo-section">
+          <div class="demo-section-head"><div><p class="eyebrow">ALWAYS-ON HOMEPAGE ROTATION</p><h2>Five permanent banners</h2><p class="muted">These five slides stay in the rotation all year. Choose a card to edit its message and optional artwork.</p></div><span class="demo-count">05 PERMANENT SLIDES</span></div>
+          <div class="demo-core-grid">${CORE_IDS.map(id=>{
+            const p=getPreset(id),selected=selectedCore===id;
+            return `<button type="button" class="demo-core-card ${selected?'is-selected':''}" data-core-theme="${id}">
+              <div class="demo-core-art">${window.BakeryThemeArt?window.BakeryThemeArt.svg(id,"theme-art-thumb-svg"):`<span>${themeArt[id]||"✧"}</span>`}</div>
+              <b>${escape(p?.[1]||id)}</b><small>${selected?'EDITING THIS SLIDE':'ALWAYS IN ROTATION'}</small>
+            </button>`;
+          }).join('')}</div>
+          <div class="demo-editor">
+            <div class="demo-editor-head"><div><p class="eyebrow">PERMANENT SLIDE EDITOR</p><h3>${escape(cp?.[1]||'Banner')}</h3></div><span class="demo-count">FIXED SLOT · CANNOT BE REMOVED</span></div>
+            <div class="demo-editor-grid">
+              <label>Banner heading<input id="demoCoreTitle" value="${escape(core.title)}"></label>
+              <label>Button text<input id="demoCoreButton" value="${escape(core.button)}"></label>
+              <label>Banner description<textarea id="demoCoreDescription" rows="3">${escape(core.description)}</textarea></label>
+              <label>Button link<input id="demoCoreLink" value="${escape(core.link||'#cakes')}"></label>
+              <label>Optional custom artwork<input id="demoCoreImage" type="file" accept="image/*"></label>
+              <div class="demo-image-preview">${imagePreview(selectedCore,core.bannerImage)}<span>Original Indian-inspired theme artwork is used when no custom image is uploaded</span></div>
+            </div>
+            <button class="primary-btn" id="demoSaveCore">Save permanent banner</button>
           </div>
-          <div class="demo-footer-actions"><a class="primary-btn" href="index.html" target="_blank" rel="noopener">Preview website ↗</a><span>Slides change automatically every 6.5 seconds.</span></div>
-        </section>`;
+        </section>
+        <section class="demo-section special-banner-section">
+          <div class="demo-section-head"><div><p class="eyebrow">FESTIVAL & LIMITED-TIME FEATURE</p><h2>Special occasion banner</h2><p class="muted">Only one special banner is featured at a time. When enabled and within its date range, it appears before all five permanent slides.</p></div><span class="demo-count">${isSpecialActive(sp)?'01 · FIRST IN SLIDER':'READY TO SCHEDULE'}</span></div>
+          <div class="special-banner-layout">
+            <div class="special-banner-fields">
+              <label>Choose festival or occasion<select id="demoSpecialTheme">${specialOptions.map(p=>`<option value="${p[0]}" ${sp.theme===p[0]?'selected':''}>${escape(p[1])}</option>`).join('')}</select></label>
+              <div class="demo-editor-grid">
+                <label>Banner heading<input id="demoSpecialTitle" value="${escape(sp.title||getPreset(sp.theme)?.[3]||'')}"></label>
+                <label>Button text<input id="demoSpecialButton" value="${escape(sp.button||getPreset(sp.theme)?.[5]||'Explore festive treats')}"></label>
+                <label>Banner description<textarea id="demoSpecialDescription" rows="3">${escape(sp.description||getPreset(sp.theme)?.[4]||'')}</textarea></label>
+                <label>Button link<input id="demoSpecialLink" value="${escape(sp.link||'#cakes')}"></label>
+                <label>Start showing from<input id="demoSpecialStart" type="date" value="${escape(sp.startDate||'')}"></label>
+                <label>Hide after<input id="demoSpecialEnd" type="date" value="${escape(sp.endDate||'')}"></label>
+                <label>Optional custom artwork<input id="demoSpecialImage" type="file" accept="image/*"></label>
+                <label class="demo-check-label"><input id="demoSpecialEnabled" type="checkbox" ${sp.enabled?'checked':''}> Enable special banner</label>
+              </div>
+              <button class="primary-btn" id="demoSaveSpecial">Save special occasion banner</button>
+            </div>
+            <div class="special-banner-preview">
+              ${imagePreview(sp.theme||'newyear',sp.bannerImage,'special-art-preview')}
+              <span>Festival artwork preview</span>
+              <strong>${isSpecialActive(sp)?'This banner is first in the homepage slider':'This banner is saved but not currently showing'}</strong>
+            </div>
+          </div>
+          <div class="demo-footer-actions"><a class="primary-btn" href="index.html" target="_blank" rel="noopener">Preview website ↗</a><span>${activeCount} slides in rotation · Changes apply after refreshing the homepage</span></div>
+        </section>
+        <section class="demo-section"><div class="demo-section-head"><div><p class="eyebrow">BRAND IDENTITY</p><h2>Website details</h2></div></div><div class="demo-brand-grid"><label>Website tagline<input id="demoTagline" value="${escape(state.tagline||'A celebration of flavours')}"></label><label>Announcement / offer<input id="demoOffer" value="${escape(state.offer||'')}" placeholder="Festive orders are now open"></label><button class="primary-btn" id="demoSaveBrand">Save details</button></div></section>
+      `;
+      $$('[data-core-theme]').forEach(btn=>btn.onclick=()=>{selectedCore=btn.dataset.coreTheme;draw();});
+      $('#demoSaveCore').onclick=async()=>{
+        try{
+          const x=readDemo(),slide=x.evergreenBanners.find(item=>item.theme===selectedCore)||makeSlide(selectedCore);
+          slide.title=$('#demoCoreTitle').value.trim();slide.description=$('#demoCoreDescription').value.trim();
+          slide.button=$('#demoCoreButton').value.trim();slide.link=$('#demoCoreLink').value.trim()||'#cakes';
+          const image=await readImage($('#demoCoreImage').files[0]);if(image)slide.bannerImage=image;
+          x.evergreenBanners=CORE_IDS.map(id=>id===selectedCore?slide:(x.evergreenBanners.find(item=>item.theme===id)||makeSlide(id)));
+          saveDemo(x);draw();toast('Permanent banner saved for this browser.');
+        }catch(err){toast(err.message);}
+      };
+      $('#demoSpecialTheme').onchange=()=>{
+        const x=readDemo(),id=$('#demoSpecialTheme').value,p=getPreset(id),old=x.specialBanner||{};
+        x.specialBanner={...makeSlide(id),...old,theme:id,title:p[3],description:p[4],button:p[5],bannerImage:''};
+        saveDemo(x);draw();
+      };
+      $('#demoSaveSpecial').onclick=async()=>{
+        try{
+          const x=readDemo(),id=$('#demoSpecialTheme').value,p=getPreset(id),old=x.specialBanner||{};
+          const image=await readImage($('#demoSpecialImage').files[0]);
+          x.specialBanner={theme:id,title:$('#demoSpecialTitle').value.trim(),description:$('#demoSpecialDescription').value.trim(),button:$('#demoSpecialButton').value.trim(),link:$('#demoSpecialLink').value.trim()||'#cakes',startDate:$('#demoSpecialStart').value,endDate:$('#demoSpecialEnd').value,enabled:$('#demoSpecialEnabled').checked,bannerImage:image||old.bannerImage||''};
+          if(x.specialBanner.startDate&&x.specialBanner.endDate&&x.specialBanner.endDate<x.specialBanner.startDate){toast('Hide-after date must be on or after the start date.');return;}
+          saveDemo(x);draw();toast(x.specialBanner.enabled?'Special banner saved. It takes the first slide during its date range.':'Special banner saved and kept hidden.');
+        }catch(err){toast(err.message);}
+      };
       $('#demoSaveBrand').onclick=()=>{const x=readDemo();x.tagline=$('#demoTagline').value;x.offer=$('#demoOffer').value;saveDemo(x);toast('Brand details saved for this browser. Refresh website preview.');};
-      $$('[data-demo-theme]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.demoTheme;ensureSlide(id);draw();});
-      $('#demoSaveSlide').onclick=()=>{const x=readDemo();const slide=x.banners.find(s=>s.theme===selected);if(!slide)return;slide.title=$('#demoTitle').value;slide.description=$('#demoDescription').value;const persist=()=>{x.banners=[slide,...x.banners.filter(s=>s.theme!==selected)];x.selectedTheme=selected;x.theme=selected;x.title=slide.title;x.description=slide.description;x.bannerImage=slide.bannerImage||'';saveDemo(x);draw();toast('Selected theme saved as the first homepage slide. Refresh website preview.');};const file=$('#demoBannerImage').files[0];if(file){if(file.size>1500000){toast('Please choose an image under 1.5 MB.');return;}const reader=new FileReader();reader.onload=()=>{slide.bannerImage=reader.result;persist();};reader.readAsDataURL(file);}else persist();};
-      $('#demoRemoveSlide').onclick=()=>{const x=readDemo();x.banners=x.banners.filter(s=>s.theme!==selected);if(!x.banners.length)x.banners=[{theme:'signature'}];x.selectedTheme=x.banners[0].theme;x.theme=x.selectedTheme;saveDemo(x);selected=x.selectedTheme;draw();toast('Slide removed.');};
-      $('#demoReset').onclick=()=>{localStorage.removeItem(DEMO_KEY);state={};selected='signature';draw();toast('Demo restored to default.');};
+      $('#demoReset').onclick=()=>{localStorage.removeItem(DEMO_KEY);state={};selectedCore='birthday';draw();toast('Banner demo restored to the five permanent slides.');};
     };
     draw();
   }
