@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff9ef">
+  <meta name="description" content="Design a celebration cake in Anuradha's Cakes 3D Cake Studio. Rotate, zoom and customise your cake.">
+  <title>3D Cake Studio | Anuradha's Cakes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="cake-studio-3d.css?v=20261202a">
+  <script src="supabase-config.js"></script>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="cake-studio-3d.js?v=20261202a"></script>
+</head>
+<body>
+  <div class="studio-ribbon">♡ HANDCRAFTED FOR YOUR HAPPIEST MOMENTS</div>
+  <header class="studio-header">
+    <a class="studio-brand" href="index.html" aria-label="Anuradha's Cakes home">
+      <img src="assets/logo.webp" alt="Anuradha's Cakes logo">
+      <span><strong>Anuradha's Cakes</strong><small>A celebration of flavours</small></span>
+    </a>
+    <a class="back-home" href="index.html">← Back to website</a>
+  </header>
+  <main class="studio-main">
+    <section class="studio-intro">
+      <p class="eyebrow">THE ANURADHA'S CAKES DESIGN STUDIO</p>
+      <h1>Make it yours. <em>See it in 3D.</em></h1>
+      <p>Choose your cake finish, add little details and turn it around to see your design from every angle.</p>
+      <div class="intro-pills"><span>✦ Live 3D preview</span><span>✦ 360° rotation</span><span>✦ Made to order</span></div>
+    </section>
+    <section class="studio-workspace" aria-label="3D cake customizer">
+      <div class="viewer-card">
+        <div class="viewer-topline">
+          <div><span class="viewer-kicker">YOUR CAKE, YOUR CREATION</span><strong id="viewerTitle">Round celebration cake</strong></div>
+          <span class="live-indicator"><i></i> LIVE PREVIEW</span>
+        </div>
+        <div class="viewer-stage" id="viewerStage">
+          <canvas id="cake3dCanvas" aria-label="Interactive 3D cake preview"></canvas>
+          <div class="loading-state" id="loadingState"><span class="loader-ring"></span><strong>Preparing your cake...</strong><small>Loading the 3D model</small></div>
+          <div class="viewer-error" id="viewerError" hidden>We couldn't load the 3D cake right now. Please refresh the page or try another browser.</div>
+          <div class="viewer-hint"><span>↔</span> Drag to rotate <b>·</b> Scroll or pinch to zoom</div>
+          <button class="viewer-reset" id="resetView" type="button" aria-label="Reset camera view">↺ Reset view</button>
+        </div>
+        <div class="viewer-footer"><span>Designed by you</span><span>✦</span><span>Finished by our bakers</span></div>
+      </div>
+      <aside class="controls-card">
+        <div class="controls-heading"><span class="step-tag">01</span><div><p class="eyebrow">THE FOUNDATION</p><h2>Choose your cake</h2></div></div>
+        <label class="control-label" for="cakeShape">Cake shape</label>
+        <select id="cakeShape" class="control-select">
+          <option value="round">Round cake</option>
+          <option value="heart" disabled>Heart cake · Coming soon</option>
+          <option value="square" disabled>Square cake · Coming soon</option>
+        </select>
+        <label class="control-label" for="cakeWeight">Cake weight</label>
+        <select id="cakeWeight" class="control-select">
+          <option value="0.5">0.5 kg</option><option value="1" selected>1 kg</option><option value="1.5">1.5 kg</option><option value="2">2 kg</option><option value="3">3 kg</option><option value="4">4 kg+</option>
+        </select>
+        <label class="control-label" for="cakeFlavour3d">Sponge flavour</label>
+        <select id="cakeFlavour3d" class="control-select">
+          <option value="chocolate">Chocolate</option><option value="vanilla">Vanilla</option><option value="redvelvet">Red velvet</option>
+        </select>
+        <div class="control-divider"></div>
+        <div class="controls-heading compact"><span class="step-tag">02</span><div><p class="eyebrow">THE FINISHING TOUCH</p><h2>Choose your icing</h2></div></div>
+        <div class="colour-row" id="icingColours" aria-label="Icing colour choices">
+          <button type="button" class="colour-swatch selected" data-colour="#f2b2c4" style="--swatch:#f2b2c4" aria-label="Blush pink"></button>
+          <button type="button" class="colour-swatch" data-colour="#8b1830" style="--swatch:#8b1830" aria-label="Berry red"></button>
+          <button type="button" class="colour-swatch" data-colour="#d9b56d" style="--swatch:#d9b56d" aria-label="Champagne gold"></button>
+          <button type="button" class="colour-swatch" data-colour="#9fc5b1" style="--swatch:#9fc5b1" aria-label="Sage green"></button>
+          <button type="button" class="colour-swatch" data-colour="#a9c5ec" style="--swatch:#a9c5ec" aria-label="Powder blue"></button>
+          <button type="button" class="colour-swatch" data-colour="#f4e8d7" style="--swatch:#f4e8d7" aria-label="Ivory"></button>
+          <label class="custom-swatch" title="Choose a custom colour"><span>＋</span><input type="color" id="customIcingColour" value="#e8a8bf" aria-label="Custom icing colour"></label>
+        </div>
+        <div class="control-divider"></div>
+        <div class="controls-heading compact"><span class="step-tag">03</span><div><p class="eyebrow">LITTLE DETAILS</p><h2>Add decorations</h2></div></div>
+        <div class="decoration-grid">
+          <label class="decoration-toggle"><input type="checkbox" id="decorPearls" checked><span class="decoration-icon">✧</span><span>Gold pearls</span></label>
+          <label class="decoration-toggle"><input type="checkbox" id="decorFlowers" checked><span class="decoration-icon">✿</span><span>Cream flowers</span></label>
+          <label class="decoration-toggle"><input type="checkbox" id="decorBerries"><span class="decoration-icon">●</span><span>Berries</span></label>
+          <label class="decoration-toggle"><input type="checkbox" id="decorChoco"><span class="decoration-icon">▰</span><span>Chocolate pieces</span></label>
+        </div>
+        <label class="control-label" for="cakeMessage3d">Message on cake</label>
+        <input class="control-input" id="cakeMessage3d" maxlength="28" value="Happy Birthday!" placeholder="Write a short message">
+        <div class="rotate-row"><span>Auto rotate</span><label class="switch"><input type="checkbox" id="autoRotate" checked><span></span></label></div>
+      </aside>
+    </section>
+    <section class="order-card">
+      <div class="order-copy"><p class="eyebrow">READY WHEN YOU ARE</p><h2>Love your <em>design?</em></h2><p>Share your cake idea with our bakery team. We'll confirm the final design, availability and price before accepting your order.</p></div>
+      <div class="order-fields">
+        <label>Name<input id="customerName3d" autocomplete="name" placeholder="Your name"></label>
+        <label>Mobile number<input id="customerPhone3d" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit mobile number"></label>
+        <label>Branch<select id="customerBranch3d"><option>Jabalpur</option><option>Indore</option></select></label>
+        <label>Required date<input id="customerDate3d" type="date"></label>
+        <label class="notes-field">Extra details<textarea id="customerNotes3d" rows="2" placeholder="Theme, delivery area or anything else..."></textarea></label>
+      </div>
+      <div class="order-actions"><button class="primary-button" id="shareOrder" type="button">Share design & enquire <span>↗</span></button><button class="secondary-button" id="downloadPreview" type="button">Download 3D preview ↓</button></div>
+      <p class="order-note" id="orderStatus" role="status" aria-live="polite">Your selected design is a visual guide. Final pricing will be confirmed by the bakery.</p>
+    </section>
+  </main>
+  <footer class="studio-footer"><span>© <span id="footerYear"></span> Anuradha's Cakes</span><a href="index.html">Return to Anuradha's Cakes ↑</a></footer>
+</body>
+</html>
