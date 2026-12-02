@@ -214,7 +214,7 @@
   }
 
   function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();if(typeof ctx.roundRect==='function')ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill();}
-  function cakeDraw() {
+  function cakeDraw2D() {
     const canvas = $('#cakeCanvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -410,6 +410,272 @@
     const shapeTextWrap = $('#cakeShapeTextWrap');
     if (shapeTextWrap) shapeTextWrap.hidden = !isNumberCake;
   }
+
+  // Premium live 3D cake preview with a 2D fallback for browsers without WebGL.
+  let cake3D = null;
+  let cake3DAttempted = false;
+  function initCake3D() {
+    if (cake3D) return true;
+    if (cake3DAttempted) return false;
+    cake3DAttempted = true;
+    if (!window.THREE) return false;
+    try {
+      const THREE = window.THREE;
+      const stage = $('.cake-stage');
+      const canvas = $('#cakeCanvas3d');
+      if (!stage || !canvas) return false;
+      const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true, preserveDrawingBuffer:true});
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setClearColor(0x000000, 0);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(31, 1, .1, 100);
+      camera.position.set(5.25, 4.05, 8.15);
+      camera.lookAt(0, 1.35, 0);
+      scene.add(new THREE.HemisphereLight(0xfff4ee, 0x76535a, 2.05));
+      const key = new THREE.DirectionalLight(0xfff1df, 3.0);
+      key.position.set(-4.5, 8, 5.5); key.castShadow = true;
+      key.shadow.mapSize.set(1024, 1024);
+      key.shadow.camera.left = -5; key.shadow.camera.right = 5;
+      key.shadow.camera.top = 7; key.shadow.camera.bottom = -5;
+      scene.add(key);
+      const fill = new THREE.DirectionalLight(0xffc7d5, 1.25);
+      fill.position.set(5, 3.5, -4); scene.add(fill);
+      const rim = new THREE.PointLight(0xffdfbd, 1.1, 18);
+      rim.position.set(0, 5, -5); scene.add(rim);
+      const group = new THREE.Group();
+      group.rotation.y = -.32;
+      scene.add(group);
+      cake3D = {THREE,renderer,scene,camera,group,stage};
+      const resize = () => {
+        if (!cake3D) return;
+        const w = Math.max(1, stage.clientWidth);
+        const h = Math.max(1, stage.clientHeight);
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.render(scene, camera);
+      };
+      cake3D.resize = resize;
+      window.addEventListener('resize', resize, {passive:true});
+      if (window.ResizeObserver) {
+        cake3D.observer = new ResizeObserver(resize);
+        cake3D.observer.observe(stage);
+      }
+      resize();
+      canvas.style.display = 'block';
+      $('#cakeCanvas').style.display = 'none';
+      return true;
+    } catch (err) {
+      console.warn('3D cake preview unavailable; using the illustration preview.', err);
+      cake3D = null;
+      return false;
+    }
+  }
+
+  function cakeShapeGeometry(shape, radius, height, THREE) {
+    if (shape === 'Round') return new THREE.CylinderGeometry(radius, radius, height, 96, 1, false);
+    const s = new THREE.Shape();
+    if (shape === 'Heart') {
+      s.moveTo(0, -radius * .86);
+      s.bezierCurveTo(-radius * .32, -radius * .58, -radius * 1.02, -radius * .12, -radius * .82, radius * .43);
+      s.bezierCurveTo(-radius * .66, radius * .84, -radius * .17, radius * .94, 0, radius * .52);
+      s.bezierCurveTo(radius * .17, radius * .94, radius * .66, radius * .84, radius * .82, radius * .43);
+      s.bezierCurveTo(radius * 1.02, -radius * .12, radius * .32, -radius * .58, 0, -radius * .86);
+    } else {
+      const half = radius * .86, c = radius * .19;
+      s.moveTo(-half + c, -half); s.lineTo(half - c, -half); s.quadraticCurveTo(half, -half, half, -half + c);
+      s.lineTo(half, half - c); s.quadraticCurveTo(half, half, half - c, half);
+      s.lineTo(-half + c, half); s.quadraticCurveTo(-half, half, -half, half - c);
+      s.lineTo(-half, -half + c); s.quadraticCurveTo(-half, -half, -half + c, -half);
+      s.closePath();
+    }
+    const geometry = new THREE.ExtrudeGeometry(s, {
+      depth:height, bevelEnabled:true, bevelSegments:3, steps:1,
+      bevelSize:.025, bevelThickness:.025, curveSegments:28
+    });
+    geometry.translate(0, 0, -height / 2);
+    geometry.rotateX(-Math.PI / 2);
+    return geometry;
+  }
+
+  function cakeMaterial(color, THREE, roughness=.42, metalness=0) {
+    return new THREE.MeshStandardMaterial({color, roughness, metalness});
+  }
+
+  function disposeCakeGroup(group) {
+    while (group.children.length) {
+      const child = group.children[0];
+      group.remove(child);
+      child.traverse(node => {
+        if (node.geometry) node.geometry.dispose();
+        if (node.material) {
+          const materials = Array.isArray(node.material) ? node.material : [node.material];
+          materials.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
+        }
+      });
+    }
+  }
+
+  function addCakeMessage(group, text, y, radius, THREE) {
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 256;
+    const x = c.getContext('2d');
+    x.fillStyle = '#fff8ef'; x.strokeStyle = '#d5b18a'; x.lineWidth = 9;
+    x.beginPath(); x.roundRect(12, 12, 1000, 232, 42); x.fill(); x.stroke();
+    x.fillStyle = '#702337'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    let fontSize = text.length > 22 ? 68 : text.length > 14 ? 82 : 100;
+    x.font = '600 ' + fontSize + 'px Georgia, serif';
+    x.fillText(text.slice(0, 28), 512, 130, 920);
+    const texture = new THREE.CanvasTexture(c);
+    if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
+    const material = new THREE.MeshBasicMaterial({map:texture, transparent:true, side:THREE.DoubleSide});
+    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.42, .36), material);
+    plaque.position.set(0, y, radius * .965);
+    group.add(plaque);
+  }
+
+  function addRosette(group, x, y, z, size, THREE, colour='#fff7f0') {
+    const mat = cakeMaterial(colour, THREE, .3);
+    const centre = new THREE.Mesh(new THREE.SphereGeometry(size * .36, 16, 12), mat);
+    centre.position.set(x, y, z); group.add(centre);
+    for (let i=0;i<6;i++) {
+      const a = i * Math.PI / 3;
+      const pearl = new THREE.Mesh(new THREE.SphereGeometry(size * .38, 16, 12), mat);
+      pearl.position.set(x + Math.cos(a) * size * .55, y + Math.sin(a) * size * .20, z + Math.sin(a) * size * .55);
+      group.add(pearl);
+    }
+  }
+
+  function renderCake3D() {
+    if (!cake3D) return false;
+    const {THREE,renderer,camera,group} = cake3D;
+    disposeCakeGroup(group);
+    const flavour = $('#cakeFlavour').value;
+    const size = $('#cakeSize').value;
+    const tiers = $('#cakeTiers').value;
+    const shape = $('#cakeShape').value;
+    const finish = $('#cakeFinish').value;
+    const message = $('#cakeMessage').value.trim() || 'Made with love';
+    const shapeText = ($('#cakeShapeText')?.value || '18').trim().slice(0,2);
+    const tierCount = tiers.startsWith('3') ? 3 : tiers.startsWith('2') ? 2 : 1;
+    const scale = {'0.5 kg':.84,'1 kg':1,'1.5 kg':1.06,'2 kg':1.12,'3 kg':1.18,'4 kg+':1.22}[size] || 1;
+    const radiusBase = 1.53 * scale;
+    const radii = tierCount===3 ? [radiusBase, radiusBase*.73, radiusBase*.52]
+      : tierCount===2 ? [radiusBase, radiusBase*.72] : [radiusBase];
+    const heights = tierCount===3 ? [.88,.73,.62] : tierCount===2 ? [.98,.79] : [1.12];
+    const butterColour = selectedColour;
+    const isGanache = finish === 'Chocolate ganache';
+    const icingColour = isGanache ? '#4b2924' : finish === 'Whipped cream' ? '#fff8f1' : butterColour;
+    const bodyColour = flavour === 'Chocolate' || flavour === 'Black forest' ? '#54352e'
+      : flavour === 'Red velvet' ? '#8e3940' : flavour === 'Butterscotch' ? '#b47c43'
+      : flavour === 'Fresh fruit' ? '#f0d9bc' : '#e8d6be';
+    const fillingColour = flavour === 'Chocolate' || flavour === 'Black forest' ? '#4a251f'
+      : flavour === 'Red velvet' ? '#f3d5d0' : '#fff1dc';
+    const boardRadius = radiusBase + .28;
+    const board = new THREE.Mesh(new THREE.CylinderGeometry(boardRadius,boardRadius,.13,96), cakeMaterial('#c79b60',THREE,.25,.28));
+    board.position.y=.08; board.castShadow=true; board.receiveShadow=true; group.add(board);
+    const boardTop = new THREE.Mesh(new THREE.CylinderGeometry(boardRadius*.97,boardRadius*.97,.025,96), cakeMaterial('#f3d9a5',THREE,.28,.16));
+    boardTop.position.y=.155; group.add(boardTop);
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(boardRadius*1.08,64), new THREE.MeshBasicMaterial({color:0x5f3940,transparent:true,opacity:.10,depthWrite:false}));
+    shadow.rotation.x=-Math.PI/2; shadow.position.y=.008; group.add(shadow);
+
+    let base=.17, topY=base, topRadius=radiusBase;
+    for (let i=0;i<tierCount;i++) {
+      const radius=radii[i], h=heights[i];
+      const geometry=cakeShapeGeometry(shape,radius,h,THREE);
+      const body = new THREE.Mesh(geometry,cakeMaterial(bodyColour,THREE,.52));
+      body.position.y=base+h/2; body.castShadow=true; body.receiveShadow=true; group.add(body);
+      const icingGeo=cakeShapeGeometry(shape,radius*1.012,.075,THREE);
+      const icing=new THREE.Mesh(icingGeo,cakeMaterial(icingColour,THREE,finish==='Fondant finish'?.27:.36));
+      icing.position.y=base+h+.035; icing.castShadow=true; group.add(icing);
+
+      if (shape==='Round') {
+        const lowerBand = new THREE.Mesh(new THREE.TorusGeometry(radius*.985,.045,12,96),cakeMaterial(fillingColour,THREE,.38));
+        lowerBand.rotation.x=Math.PI/2; lowerBand.position.y=base+h*.32; group.add(lowerBand);
+        const upperBand = new THREE.Mesh(new THREE.TorusGeometry(radius*.99,.036,12,96),cakeMaterial(fillingColour,THREE,.38));
+        upperBand.rotation.x=Math.PI/2; upperBand.position.y=base+h*.68; group.add(upperBand);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(radius*.965,.055,14,96),cakeMaterial(icingColour,THREE,.3));
+        rim.rotation.x=Math.PI/2; rim.position.y=base+h+.045; group.add(rim);
+      }
+
+      if (isGanache) {
+        const dripMat=cakeMaterial('#3a201d',THREE,.22);
+        for(let k=0;k<14;k++){
+          const angle=(k/14)*Math.PI*2;
+          const len=.16+(k%4)*.055;
+          const drip=new THREE.Mesh(new THREE.SphereGeometry(.065,16,12),dripMat);
+          drip.scale.set(.78,1.75+len,.78);
+          drip.position.set(Math.cos(angle)*radius*.985,base+h-.045-len*.30,Math.sin(angle)*radius*.985);
+          group.add(drip);
+        }
+      } else if (finish==='Whipped cream') {
+        const pipingMat=cakeMaterial('#fffaf5',THREE,.28);
+        for(let k=0;k<16;k++){
+          const a=k*Math.PI*2/16;
+          const pearl=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),pipingMat);
+          pearl.position.set(Math.cos(a)*radius*.93,base+h+.11,Math.sin(a)*radius*.93);
+          group.add(pearl);
+        }
+      } else {
+        const seam = new THREE.Mesh(new THREE.TorusGeometry(radius*.99,.018,8,96),cakeMaterial('#ffffff',THREE,.42));
+        seam.rotation.x=Math.PI/2; seam.position.y=base+h*.18; group.add(seam);
+      }
+
+      const rosetteCount = Math.max(6, Math.round(radius*7));
+      for(let k=0;k<rosetteCount;k++){
+        const a=k*Math.PI*2/rosetteCount;
+        addRosette(group,Math.cos(a)*radius*.79,base+h+.115,Math.sin(a)*radius*.79,.105,THREE,
+          finish==='Chocolate ganache'?'#f6dfd0':'#fff8f2');
+      }
+      topY=base+h; topRadius=radius;
+      base=topY-.015;
+    }
+
+    const accentMat=cakeMaterial(flavour==='Fresh fruit'?'#c84a52':'#bb3150',THREE,.26);
+    const fruitCount=flavour==='Fresh fruit'?7:3;
+    for(let i=0;i<fruitCount;i++){
+      const a=i*Math.PI*2/fruitCount;
+      const r=topRadius*.36;
+      const fruit=new THREE.Mesh(new THREE.SphereGeometry(flavour==='Fresh fruit'?.105:.13,20,16),accentMat);
+      fruit.scale.set(1,1.18,1); fruit.position.set(Math.cos(a)*r,topY+.19,Math.sin(a)*r); group.add(fruit);
+    }
+    const goldMat=cakeMaterial('#d5ae70',THREE,.23,.25);
+    for(let i=0;i<20;i++){
+      const a=i*Math.PI*2/20;
+      const pearl=new THREE.Mesh(new THREE.SphereGeometry(.027,10,8),goldMat);
+      pearl.position.set(Math.cos(a)*topRadius*.57,topY+.105,Math.sin(a)*topRadius*.57); group.add(pearl);
+    }
+    addRosette(group,0,topY+.18,0,.19,THREE,finish==='Chocolate ganache'?'#fff0e6':'#fff8f2');
+    const label = shape==='Number / Letter' ? (shapeText||'18') : message;
+    addCakeMessage(group,label,base+.34,radiusBase,THREE);
+
+    $('#cakeCanvas').style.display='none';
+    $('#cakeCanvas3d').style.display='block';
+    $('#previewFlavour').textContent=flavour+' · '+size;
+    $('#previewOccasion').textContent='A '+$('#cakeOccasion').value.toLowerCase()+' made special';
+    const shapeTextWrap=$('#cakeShapeTextWrap');
+    if(shapeTextWrap) shapeTextWrap.hidden=shape!=='Number / Letter';
+    if(cake3D.resize) cake3D.resize();
+    renderer.render(scene,camera);
+    return true;
+  }
+
+  function cakeDraw() {
+    if (initCake3D()) {
+      try { if (renderCake3D()) return; } catch(err) { console.warn('3D preview render failed; using 2D fallback.',err); }
+    }
+    const webglCanvas=$('#cakeCanvas3d');
+    if(webglCanvas) webglCanvas.style.display='none';
+    $('#cakeCanvas').style.display='block';
+    cakeDraw2D();
+  }
+
   function shade(hex,percent){const n=parseInt(hex.replace('#',''),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;const t=percent<0?0:255,p=Math.abs(percent)/100;r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return `rgb(${r},${g},${b})`;}
   function cakeSummary() {
     return {
@@ -421,20 +687,50 @@
   function summaryText(s) {
     return `Hello Anuradha's Cakes! I'd like to enquire about a customised cake.\n\nCUSTOM CAKE DETAILS\n• Flavour: ${s.flavour}\n• Size: ${s.size}\n• Shape: ${s.shape}${s.shape==='Number / Letter' ? ' ('+(s.shapeText||'18')+')' : ''}\n• Tiers: ${s.tiers}\n• Finish: ${s.finish}\n• Occasion: ${s.occasion}\n• Main colour: ${s.colour}\n• Cake message: ${s.message || 'Not specified'}\n\nCUSTOMER DETAILS\n• Name: ${s.name}\n• Phone: ${s.phone}\n• Branch: ${s.branch}\n• Required date: ${s.date || 'To be discussed'}\n• Extra details: ${s.notes || 'None'}\n\nI have downloaded the cake design preview and will attach it here. Please confirm availability, final design and price.`;
   }
+  function activePreviewDataUrl() {
+    cakeDraw();
+    const canvas = cake3D ? cake3D.renderer.domElement : $('#cakeCanvas');
+    return canvas.toDataURL('image/png');
+  }
+  function imageFileFromDataUrl(dataUrl) {
+    const base64=dataUrl.split(',')[1]||'';
+    const binary=atob(base64);
+    const bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    return new File([bytes],'anuradhas-cakes-custom-design.png',{type:'image/png'});
+  }
   function downloadPreview() {
-    cakeDraw(); const canvas=$('#cakeCanvas');
-    canvas.toBlob(blob=>{if(!blob){toast('Preview could not be downloaded.');return;}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='anuradhas-cakes-custom-design.png';a.click();URL.revokeObjectURL(url);toast('Your cake preview has been downloaded.');},'image/png');
+    try {
+      const dataUrl=activePreviewDataUrl();
+      const a=document.createElement('a');
+      a.href=dataUrl; a.download='anuradhas-cakes-custom-design.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      toast('Your cake preview has been downloaded.');
+    } catch(err) { toast('Preview could not be downloaded in this browser.'); }
   }
   function sendOrder() {
     const s=cakeSummary();
     if(!s.name){toast('Please enter your name first.');$('#customerName').focus();return;}
     if(!s.phone || s.phone.replace(/\D/g,'').length<10){toast('Please enter a valid 10-digit phone number.');$('#customerPhone').focus();return;}
     if(s.date && new Date(s.date+'T00:00:00') < new Date(new Date().toDateString())){toast('Please choose today or a future date.');$('#cakeDate').focus();return;}
-    downloadPreview();
     const number=(window.BAKERY_WHATSAPP_NUMBER||'').replace(/\D/g,'');
-    const url=number ? `https://wa.me/${number}?text=${encodeURIComponent(summaryText(s))}` : `https://wa.me/?text=${encodeURIComponent(summaryText(s))}`;
-    window.open(url,'_blank','noopener,noreferrer');
-    toast('WhatsApp is opening. Attach the downloaded cake preview before sending.');
+    const url='https://wa.me/'+number+'?text='+encodeURIComponent(summaryText(s));
+    try {
+      const file=imageFileFromDataUrl(activePreviewDataUrl());
+      if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+        navigator.share({files:[file],title:"Anuradha's Cakes · Custom cake design",text:summaryText(s)})
+          .then(()=>toast('Cake image and order details are ready to share. Select WhatsApp.'))
+          .catch(err=>{if(err.name!=='AbortError')toast('Sharing was unavailable. Download the preview and attach it in WhatsApp.');});
+        return;
+      }
+      downloadPreview();
+      window.open(url,'_blank','noopener,noreferrer');
+      toast('Preview downloaded. Attach the image in WhatsApp with your order details.');
+    } catch(err) {
+      downloadPreview();
+      window.open(url,'_blank','noopener,noreferrer');
+      toast('WhatsApp is opening. Attach the downloaded cake preview.');
+    }
   }
 
   function init() {
