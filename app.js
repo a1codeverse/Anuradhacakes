@@ -231,342 +231,286 @@
     if (!canvas) return false;
     const ctx = canvas.getContext('2d');
     if (!ctx) return false;
-    const W = 700, H = 620;
-    ctx.clearRect(0, 0, W, H);
-    const flavour = $('#cakeFlavour').value;
-    const size = $('#cakeSize').value;
-    const tiers = $('#cakeTiers').value;
-    const shape = $('#cakeShape').value;
-    const finish = $('#cakeFinish').value;
-    const message = $('#cakeMessage').value.trim() || 'Made with love';
-    const shapeText = ($('#cakeShapeText')?.value || '18').trim().slice(0, 2);
-    const tierCount = tiers.startsWith('3') ? 3 : tiers.startsWith('2') ? 2 : 1;
-    const sizeScale = {'0.5 kg':0.84,'1 kg':1,'1.5 kg':1.06,'2 kg':1.12,'3 kg':1.18,'4 kg+':1.22}[size] || 1;
-    const layouts = {
-      1: {widths:[385], heights:[155]},
-      2: {widths:[375,285], heights:[132,108]},
-      3: {widths:[365,285,215], heights:[112,100,88]}
+
+    const W=900,H=700,cx=450;
+    ctx.clearRect(0,0,W,H);
+    const flavour=$('#cakeFlavour').value;
+    const size=$('#cakeSize').value;
+    const shape=$('#cakeShape').value;
+    const finish=$('#cakeFinish').value;
+    const message=$('#cakeMessage').value.trim()||'Made with love';
+    const shapeText=($('#cakeShapeText')?.value||'18').trim().slice(0,2);
+    const palette=getFlavourPalette(flavour);
+    const icing=(selectedColour||$('#cakeCustomColour')?.value||palette.buttercream);
+    const filling=$('#cakeFilling')?.value||'Chocolate ganache';
+    const topper=$('#cakeTopper')?.value||'None';
+    const decorations=$$('#cakeDecorations [data-decoration].is-selected').map(el=>el.dataset.decoration);
+    const tiers=$('#cakeTiers').value.startsWith('3')?3:$('#cakeTiers').value.startsWith('2')?2:1;
+    const scale={'0.5 kg':.82,'1 kg':.94,'1.5 kg':1,'2 kg':1.04,'3 kg':1.10,'4 kg+':1.16}[size]||1;
+    const radii=tiers===3?[170,126,91]:tiers===2?[190,137]:[205];
+    const heights=tiers===3?[145,105,78]:tiers===2?[175,112]:[220];
+    const positions=tiers===3?[365,274,207]:tiers===2?[337,245]:[290];
+    const boardR=225*scale;
+    const fillingColours={
+      'Chocolate ganache':'#4a241d','Vanilla cream':'#fff0d7','Strawberry cream':'#efb5c2',
+      'Butterscotch crunch':'#d49a51','Fresh fruit':'#edc58d','Cream cheese':'#f5e8d9'
     };
-    const widths = layouts[tierCount].widths.map(v => v * sizeScale);
-    const heights = layouts[tierCount].heights.map(v => v * sizeScale);
-    const flavourPalette = getFlavourPalette(flavour);
-    const baseColor = selectedColour || flavourPalette.buttercream;
-    const sideColor = shade(baseColor, -14);
-    const isHeart = shape === 'Heart';
-    const isSquare = shape === 'Square';
-    const isNumberCake = shape === 'Number / Letter';
-    const baseX = 350, baseY = 470;
+    const fillingColour=fillingColours[filling]||palette.filling;
+    const icingColour=finish==='Chocolate ganache'?palette.ganache:
+      finish==='Whipped cream'?'#fffaf4':icing;
+    const sideColour=shade(icingColour,-19);
+    const highlight=shade(icingColour,20);
+    const selectedShape=shape==='Heart'?'heart':shape==='Square'?'square':shape==='Number / Letter'?'number':'round';
 
-    ctx.save();
-    ctx.fillStyle = 'rgba(86,39,48,.13)';
-    ctx.beginPath(); ctx.ellipse(baseX, 510, 226, 31, 0, 0, Math.PI * 2); ctx.fill();
-    const board = ctx.createLinearGradient(150, 0, 550, 0);
-    board.addColorStop(0, '#c99d62'); board.addColorStop(.5, '#f4d89e'); board.addColorStop(1, '#b9854d');
-    ctx.fillStyle = board; ctx.beginPath(); ctx.ellipse(baseX, 493, 226, 30, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#f9e8ca'; ctx.beginPath(); ctx.ellipse(baseX, 487, 206, 22, 0, 0, Math.PI * 2); ctx.fill();
-
-    const traceHeart = (x, top, width, height) => {
+    function ellipse(x,y,rx,ry,fill) {
+      ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+    }
+    function roundedPath(x,y,w,h,r) {
       ctx.beginPath();
-      ctx.moveTo(x, top + height * .94);
-      ctx.bezierCurveTo(x - width * .16, top + height * .78, x - width * .50, top + height * .50, x - width * .50, top + height * .27);
-      ctx.bezierCurveTo(x - width * .50, top + height * .045, x - width * .20, top - height * .015, x, top + height * .19);
-      ctx.bezierCurveTo(x + width * .20, top - height * .015, x + width * .50, top + height * .045, x + width * .50, top + height * .27);
-      ctx.bezierCurveTo(x + width * .50, top + height * .50, x + width * .16, top + height * .78, x, top + height * .94);
+      if(ctx.roundRect) ctx.roundRect(x,y,w,h,r);
+      else ctx.rect(x,y,w,h);
+    }
+    function heartPath(x,y,w,h) {
+      ctx.beginPath();
+      ctx.moveTo(x,y+h*.91);
+      ctx.bezierCurveTo(x-w*.12,y+h*.75,x-w*.50,y+h*.49,x-w*.50,y+h*.25);
+      ctx.bezierCurveTo(x-w*.50,y+h*.02,x-w*.18,y-h*.08,x,y+h*.18);
+      ctx.bezierCurveTo(x+w*.18,y-h*.08,x+w*.50,y+h*.02,x+w*.50,y+h*.25);
+      ctx.bezierCurveTo(x+w*.50,y+h*.49,x+w*.12,y+h*.75,x,y+h*.91);
       ctx.closePath();
-    };
+    }
+    function roundedTop(x,y,r) {
+      roundedPath(x-r,y-r*.68,r*2,r*1.36,Math.min(32,r*.16));
+    }
+    function shapeTop(x,y,r) {
+      if(selectedShape==='heart') heartPath(x,y-r*.58,r*1.9,r*1.28);
+      else if(selectedShape==='square') roundedTop(x,y,r*.92);
+      else ellipse(x,y,r,r*.22,'');
+    }
+    function pipedFlower(x,y,r,petal='#fff9f2',center='#d4a65c') {
+      for(let p=0;p<6;p++){
+        const a=p*Math.PI/3;
+        const px=x+Math.cos(a)*r*.60,py=y+Math.sin(a)*r*.34;
+        const g=ctx.createRadialGradient(px-r*.10,py-r*.10,1,px,py,r*.58);
+        g.addColorStop(0,'#ffffff');g.addColorStop(.55,petal);g.addColorStop(1,shade(petal,-12));
+        ellipse(px,py,r*.48,r*.35,g);
+      }
+      const g=ctx.createRadialGradient(x-r*.04,y-r*.05,1,x,y,r*.25);
+      g.addColorStop(0,'#fff0bd');g.addColorStop(1,center);ellipse(x,y,r*.25,r*.18,g);
+    }
+    function strawberry(x,y,s) {
+      ctx.save();ctx.translate(x,y);
+      const g=ctx.createLinearGradient(-s,-s,s,s);
+      g.addColorStop(0,'#ff8b88');g.addColorStop(.45,'#e53c50');g.addColorStop(1,'#a91637');
+      ctx.beginPath();ctx.moveTo(0,-s*.58);ctx.bezierCurveTo(s*.95,-s*.48,s*.78,s*.54,0,s);
+      ctx.bezierCurveTo(-s*.78,s*.54,-s*.95,-s*.48,0,-s*.58);ctx.fillStyle=g;ctx.fill();
+      ctx.fillStyle='#547e4c';
+      for(let k=0;k<5;k++){const a=k*Math.PI*2/5;ctx.beginPath();ctx.ellipse(Math.cos(a)*s*.17,-s*.55+Math.sin(a)*s*.12,s*.28,s*.10,a,0,Math.PI*2);ctx.fill();}
+      ctx.fillStyle='#ffe9a6';
+      for(let k=0;k<7;k++){const yy=-s*.25+k*s*.16;const xx=(k%2?-.22:.22)*s;ellipse(xx,yy,s*.035,s*.07,'#ffe9a6');}
+      ctx.restore();
+    }
+    function macaron(x,y,s,colour) {
+      ctx.save();ctx.translate(x,y);
+      const shadow=ctx.createRadialGradient(0,s*.18,1,0,s*.18,s*1.2);
+      shadow.addColorStop(0,'rgba(74,35,40,.22)');shadow.addColorStop(1,'rgba(74,35,40,0)');
+      ellipse(0,s*.55,s*1.1,s*.52,shadow);
+      const g=ctx.createLinearGradient(-s,-s,s,s);g.addColorStop(0,shade(colour,19));g.addColorStop(.5,colour);g.addColorStop(1,shade(colour,-18));
+      ellipse(0,0,s,s*.55,g);ellipse(0,s*.17,s*.92,s*.22,'#fff5e8');ellipse(0,s*.30,s,s*.48,shade(colour,-8));
+      ctx.restore();
+    }
+    function drawSide(topY,height,r) {
+      const rx=r*scale, ry=rx*.205, bottom=topY+height;
+      const g=ctx.createLinearGradient(cx-rx,topY,cx+rx,bottom);
+      g.addColorStop(0,shade(icingColour,15));g.addColorStop(.18,icingColour);g.addColorStop(.65,sideColour);g.addColorStop(1,shade(sideColour,-10));
+      ctx.beginPath();ctx.moveTo(cx-rx,topY);ctx.lineTo(cx-rx,bottom);
+      ctx.quadraticCurveTo(cx,bottom+ry*.95,cx+rx,bottom);
+      ctx.lineTo(cx+rx,topY);ctx.closePath();ctx.fillStyle=g;ctx.fill();
 
-    const drawTier = (w, h, y) => {
-      const x = baseX - w / 2;
-      const body = ctx.createLinearGradient(x, y, x + w, y + h);
-      body.addColorStop(0, shade(baseColor, 15));
-      body.addColorStop(.48, baseColor);
-      body.addColorStop(1, sideColor);
+      // Delicate buttercream texture, clipped to the cake wall.
+      ctx.save();
+      ctx.beginPath();ctx.moveTo(cx-rx,topY);ctx.lineTo(cx-rx,bottom);
+      ctx.quadraticCurveTo(cx,bottom+ry*.95,cx+rx,bottom);ctx.lineTo(cx+rx,topY);ctx.closePath();ctx.clip();
+      for(let i=0;i<15;i++){
+        const xx=cx-rx+14+i*(2*rx-28)/14;
+        ctx.strokeStyle=i%2?'rgba(255,255,255,.10)':'rgba(74,33,38,.045)';
+        ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xx,topY+14);ctx.bezierCurveTo(xx-5,topY+height*.35,xx+5,topY+height*.68,xx,height+topY-5);ctx.stroke();
+      }
+      // Filling seams peek through like a real layered cake.
+      if(height>95){
+        [topY+height*.37,topY+height*.70].forEach(y=>{
+          ctx.beginPath();ctx.moveTo(cx-rx+2,y);ctx.bezierCurveTo(cx-rx*.35,y+7,cx+rx*.35,y+7,cx+rx-2,y);
+          ctx.strokeStyle=fillingColour;ctx.lineWidth=Math.max(7,rx*.055);ctx.stroke();
+          ctx.strokeStyle='rgba(255,255,255,.38)';ctx.lineWidth=2;ctx.stroke();
+        });
+      }
+      ctx.restore();
 
-      if (isHeart) {
-        // Heart cake footprint is taller than its side-wall depth: this keeps the
-        // two lobes and pointed base recognisable instead of drawing a flat blob.
-        const heartHeight = Math.min(w * .68, 265);
-        const heartTop = y + h * .5 - 25 - heartHeight * .5;
+      // Top face and a soft piped rim.
+      const top=ctx.createRadialGradient(cx-rx*.26,topY-ry*.30,8,cx,topY,rx*1.2);
+      top.addColorStop(0,highlight);top.addColorStop(.64,icingColour);top.addColorStop(1,sideColour);
+      ellipse(cx,topY,rx,ry,top);
+      ctx.beginPath();ctx.ellipse(cx,topY,rx*.965,ry*.90,0,Math.PI,Math.PI*2);
+      ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;ctx.stroke();
+      ctx.beginPath();ctx.ellipse(cx,bottom,rx,ry,0,0,Math.PI);
+      ctx.strokeStyle='rgba(70,31,38,.16)';ctx.lineWidth=2;ctx.stroke();
 
-        traceHeart(baseX, heartTop + 12, w, heartHeight);
-        ctx.fillStyle = shade(baseColor, -24);
-        ctx.fill();
-
-        traceHeart(baseX, heartTop, w, heartHeight);
-        ctx.fillStyle = body;
-        ctx.fill();
-        ctx.lineJoin = 'round';
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = 'rgba(255,250,245,.92)';
-        ctx.stroke();
-
-        if (finish === 'Fondant finish') {
-          traceHeart(baseX, heartTop + 13, w * .83, heartHeight * .74);
-          ctx.strokeStyle = 'rgba(255,255,255,.78)';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-        } else if (finish === 'Whipped cream') {
-          ctx.fillStyle = '#fffaf5';
-          const pearls = [[-.32,.23],[-.23,.12],[-.12,.075],[0,.12],[.12,.075],[.23,.12],[.32,.23],[-.34,.43],[-.25,.57],[.25,.57],[.34,.43]];
-          pearls.forEach(([px,py]) => {
-            ctx.beginPath();
-            ctx.arc(baseX + w * px, heartTop + heartHeight * py, 5, 0, Math.PI * 2);
-            ctx.fill();
-          });
-        } else if (finish === 'Chocolate ganache') {
-          ctx.fillStyle = '#4b2a27';
-          [[-.34,.23],[-.22,.13],[.22,.13],[.34,.23]].forEach(([px,py],i) => {
-            const drip = 15 + (i % 2) * 10;
-            const dx = baseX + w * px, dy = heartTop + heartHeight * py;
-            ctx.beginPath();
-            ctx.moveTo(dx - 7, dy - 3);
-            ctx.quadraticCurveTo(dx, dy + drip, dx + 7, dy - 3);
-            ctx.closePath();
-            ctx.fill();
-          });
-        } else {
-          ctx.strokeStyle = 'rgba(255,255,255,.35)';
-          ctx.lineWidth = 2;
-          traceHeart(baseX, heartTop + 7, w * .90, heartHeight * .86);
-          ctx.stroke();
+      if(finish==='Chocolate ganache'){
+        for(let k=0;k<11;k++){
+          const px=cx-rx+rx*.15+k*(rx*1.7/10),len=13+(k%4)*12;
+          ctx.beginPath();ctx.moveTo(px-7,topY+4);ctx.bezierCurveTo(px-7,topY+len*.25,px+7,topY+len*.72,px+5,topY+len);
+          ctx.strokeStyle=shade(icingColour,-18);ctx.lineWidth=10;ctx.lineCap='round';ctx.stroke();
         }
-
-        ctx.fillStyle = finish === 'Chocolate ganache' ? '#f9e3d4' : '#fff8f0';
-        [[-.36,.30],[-.40,.42],[-.30,.58],[-.15,.75],[0,.84],[.15,.75],[.30,.58],[.40,.42],[.36,.30]]
-          .forEach(([px,py]) => {
-            ctx.beginPath();
-            ctx.arc(baseX + w * px, heartTop + heartHeight * py, 3.2, 0, Math.PI * 2);
-            ctx.fill();
-          });
+      }
+      if(finish==='Whipped cream'){
+        for(let k=0;k<17;k++){
+          const px=cx-rx+rx*.1+k*(rx*1.8/16);
+          pipedFlower(px,topY+5,9,'#fffdf8','#fff0d5');
+        }
+      }
+    }
+    function drawTopShape(y,r) {
+      const rx=r*scale,ry=rx*.205;
+      if(selectedShape==='round'){
+        const g=ctx.createRadialGradient(cx-rx*.28,y-ry*.35,3,cx,y,rx);
+        g.addColorStop(0,highlight);g.addColorStop(.72,icingColour);g.addColorStop(1,sideColour);
+        ellipse(cx,y,rx,ry,g);
+        ctx.beginPath();ctx.ellipse(cx,y,rx*.94,ry*.78,0,0,Math.PI*2);ctx.strokeStyle='rgba(255,255,255,.20)';ctx.lineWidth=3;ctx.stroke();
+      } else if(selectedShape==='square'){
+        const topG=ctx.createLinearGradient(cx-rx,y-ry,cx+rx,y+ry);
+        topG.addColorStop(0,highlight);topG.addColorStop(1,sideColour);
+        roundedTop(cx,y,rx);ctx.fillStyle=topG;ctx.fill();
+        roundedTop(cx,y,rx*.90);ctx.strokeStyle='rgba(255,255,255,.32)';ctx.lineWidth=3;ctx.stroke();
+      } else if(selectedShape==='heart'){
+        heartPath(cx,y-rx*.49,rx*1.9,rx*1.15);
+        const hg=ctx.createLinearGradient(cx-rx,y-rx,cx+rx,y+rx);
+        hg.addColorStop(0,highlight);hg.addColorStop(.58,icingColour);hg.addColorStop(1,sideColour);
+        ctx.fillStyle=hg;ctx.fill();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=4;ctx.stroke();
       } else {
-        ctx.fillStyle = body;
-        roundedRect(ctx, x, y, w, h, isSquare ? 10 : Math.min(24, h / 4));
-
-        if (finish === 'Fondant finish') {
-          ctx.strokeStyle = 'rgba(255,255,255,.7)';
-          ctx.lineWidth = 2;
-          ctx.strokeRect(x + 12, y + 13, w - 24, h - 25);
-        } else if (finish === 'Whipped cream') {
-          ctx.fillStyle = 'rgba(255,250,245,.9)';
-          for (let k = 0; k < 9; k++) {
-            const px = x + 16 + k * (w - 32) / 8;
-            ctx.beginPath(); ctx.arc(px, y + 13, 6, 0, Math.PI * 2); ctx.fill();
-          }
-        } else if (finish === 'Chocolate ganache') {
-          ctx.fillStyle = '#4b2a27';
-          for (let k = 0; k < 8; k++) {
-            const px = x + 22 + k * (w - 44) / 7;
-            const len = 18 + (k % 3) * 8;
-            ctx.beginPath(); ctx.moveTo(px - 8, y + 3);
-            ctx.quadraticCurveTo(px, y + len, px + 8, y + 3);
-            ctx.closePath(); ctx.fill();
-          }
-        } else {
-          ctx.strokeStyle = 'rgba(255,255,255,.30)';
-          ctx.lineWidth = 3;
-          for (let k = 0; k < 4; k++) {
-            ctx.beginPath(); ctx.moveTo(x + 9, y + 34 + k * 15);
-            ctx.bezierCurveTo(x + w * .25, y + 40 + k * 15, x + w * .65, y + 29 + k * 15, x + w - 9, y + 34 + k * 15);
-            ctx.stroke();
-          }
-        }
-
-        ctx.fillStyle = shade(baseColor, 24);
-        ctx.beginPath();
-        ctx.ellipse(baseX, y + 3, w / 2, Math.max(22, h * .20), 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = finish === 'Chocolate ganache' ? '#4b2a27' : '#fff9f4';
-        for (let k = 0; k < 13; k++) {
-          const a = Math.PI * (1 + k / 13);
-          const px = baseX + Math.cos(a) * (w / 2 - 14);
-          const py = y + Math.sin(a) * Math.max(18, h * .18);
-          ctx.beginPath(); ctx.arc(px, py, finish === 'Whipped cream' ? 4.5 : 3.1, 0, Math.PI * 2); ctx.fill();
-        }
+        ctx.save();ctx.font='bold 250px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.lineJoin='round';ctx.lineWidth=52;ctx.strokeStyle=sideColour;ctx.strokeText(shapeText||'18',cx,y-5,rx*1.85);
+        const ng=ctx.createLinearGradient(cx-rx,y-rx,cx+rx,y+rx);ng.addColorStop(0,highlight);ng.addColorStop(1,icingColour);
+        ctx.fillStyle=ng;ctx.fillText(shapeText||'18',cx,y-5,rx*1.85);
+        ctx.restore();
       }
+    }
 
-      if (flavour.toLowerCase().includes('chocolate') || flavour === 'Black forest') {
-        ctx.fillStyle = 'rgba(74,38,31,.42)';
-        for (let k = 0; k < 7; k++) {
-          const px = x + 25 + k * (w - 50) / 6;
-          ctx.beginPath(); ctx.arc(px, y + h * .62, 2.5, 0, Math.PI * 2); ctx.fill();
-        }
+    // Warm studio shadow and a premium gold presentation board.
+    const shadow=ctx.createRadialGradient(cx,570,30,cx,570,260);
+    shadow.addColorStop(0,'rgba(82,35,45,.22)');shadow.addColorStop(1,'rgba(82,35,45,0)');
+    ellipse(cx,568,270,65,shadow);
+    const boardG=ctx.createLinearGradient(220,0,680,0);
+    boardG.addColorStop(0,'#956331');boardG.addColorStop(.20,'#d7b375');boardG.addColorStop(.52,'#fff0c9');boardG.addColorStop(.82,'#c99b5b');boardG.addColorStop(1,'#81552f');
+    ellipse(cx,568,boardR,38,boardG);
+    ellipse(cx,558,boardR*.93,29,'#f8e9cc');
+    ctx.beginPath();ctx.ellipse(cx,558,boardR*.89,25,0,0,Math.PI*2);ctx.strokeStyle='rgba(153,104,53,.30)';ctx.lineWidth=2;ctx.stroke();
+
+    // Build tiers from bottom upwards.
+    const tierData=[];
+    for(let i=0;i<tiers;i++) tierData.push({r:radii[i]*scale,h:heights[i],y:positions[i]});
+    for(let i=0;i<tierData.length;i++){
+      const t=tierData[i];
+      drawSide(t.y,t.h,t.r);
+      // Fill a little top surface behind upper tiers; visible on the finished cake.
+      if(i===tierData.length-1 || selectedShape!=='round') drawTopShape(t.y,t.r);
+      else drawTopShape(t.y,t.r);
+      // Gold piping on the front edge.
+      ctx.beginPath();ctx.ellipse(cx,t.y,t.r*scale,t.r*scale*.205,0,0,Math.PI*2);
+      ctx.strokeStyle='rgba(255,255,255,.32)';ctx.lineWidth=3;ctx.stroke();
+    }
+
+    const topTier=tierData[tierData.length-1];
+    const topY=topTier.y;
+    const topR=topTier.r;
+    const topRY=topR*.205;
+
+    // Surface decorations, placed in a balanced bakery-style arrangement.
+    if(decorations.includes('pearls')){
+      for(let k=0;k<24;k++){
+        const a=(k/24)*Math.PI*2;
+        const x=cx+Math.cos(a)*topR*.76,y=topY+Math.sin(a)*topRY*.72;
+        const g=ctx.createRadialGradient(x-2,y-3,1,x,y,7);
+        g.addColorStop(0,'#fff9dd');g.addColorStop(.5,'#e5c27f');g.addColorStop(1,'#a77a3f');
+        ellipse(x,y,5,4,g);
       }
-    };
-    let tierY = baseY;
-    for (let i = 0; i < tierCount; i++) {
-      tierY -= heights[i];
-      drawTier(widths[i], heights[i], tierY);
     }
-    const topY = tierY;
-    const plaqueY = baseY - heights[0] * .54;
-    if (isNumberCake) {
-      ctx.fillStyle = 'rgba(255,249,241,.76)'; roundedRect(ctx, 250, plaqueY - 54, 200, 112, 18);
-      ctx.fillStyle = '#692032'; ctx.font = 'bold 92px Georgia'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(shapeText || '18', 350, plaqueY + 2, 180);
-    } else {
-      ctx.fillStyle = 'rgba(255,249,241,.92)'; roundedRect(ctx, 245, plaqueY - 18, 210, 37, 9);
-      ctx.fillStyle = '#692032'; ctx.font = message.length > 21 ? '13px Georgia' : '600 16px Georgia';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(message.slice(0, 28), 350, plaqueY, 194);
+    if(decorations.includes('flowers')){
+      [[-.45,-.06],[.42,-.04],[0,.36]].forEach(([px,py],i)=>pipedFlower(cx+topR*px,topY+topRY*py,17,i===1?'#f4c5d3':'#fff7ef','#d6a45a'));
     }
-    ctx.fillStyle = '#b92e4d'; ctx.beginPath(); ctx.arc(350, topY - 9, 10, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#537a49'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(350, topY - 17); ctx.quadraticCurveTo(359, topY - 34, 365, topY - 27); ctx.stroke();
-    ctx.fillStyle = '#d4ad71';
-    for (let i = 0; i < 25; i++) {
-      const a = i * 2.399, r = 18 + (i % 5) * 12;
-      ctx.beginPath(); ctx.arc(350 + Math.cos(a) * r, topY + Math.sin(a) * r * .42, 2, 0, Math.PI * 2); ctx.fill();
+    if(decorations.includes('berries')){
+      strawberry(cx-topR*.35,topY+topRY*.05,18);
+      strawberry(cx+topR*.30,topY+topRY*.12,16);
+      if(topR>130) strawberry(cx,topY-topRY*.32,14);
+      ['#79a36b','#557f55'].forEach((col,i)=>ellipse(cx+(i?22:-20),topY+topRY*.18,7,3,col));
     }
-    ctx.fillStyle = 'rgba(66,35,40,.72)'; ctx.font = '12px Arial'; ctx.textAlign = 'center'; ctx.fillText(finish.toUpperCase(), 350, 560);
-    ctx.restore();
-    $('#previewFlavour').textContent = `${flavour} · ${size}`;
-    $('#previewOccasion').textContent = `A ${$('#cakeOccasion').value.toLowerCase()} made special`;
-    const shapeTextWrap = $('#cakeShapeTextWrap');
-    if (shapeTextWrap) shapeTextWrap.hidden = !isNumberCake;
+    if(decorations.includes('macarons')){
+      macaron(cx-topR*.38,topY+topRY*.10,17,'#d9a5b8');
+      macaron(cx+topR*.38,topY+topRY*.12,17,'#d7b46e');
+    }
+    if(decorations.includes('sprinkles')){
+      const sprinkleCols=['#d84b71','#d4aa58','#709d82','#8b6bad','#f2c56e'];
+      for(let k=0;k<38;k++){
+        const a=k*2.399,r=topR*(.14+(k%4)*.13);
+        const x=cx+Math.cos(a)*r,y=topY+Math.sin(a)*r*.20;
+        ctx.save();ctx.translate(x,y);ctx.rotate(a*.7);
+        ctx.fillStyle=sprinkleCols[k%sprinkleCols.length];roundedPath(-4,-1.5,9,3,2);ctx.fill();ctx.restore();
+      }
+    }
+    if(decorations.includes('chocolate')){
+      for(let k=0;k<3;k++){
+        const x=cx+(k-1)*27,y=topY-topRY*.35;
+        ctx.beginPath();ctx.moveTo(x-10,y+3);ctx.lineTo(x-6,y-34-(k%2)*12);ctx.lineTo(x+10,y-22);ctx.lineTo(x+12,y+4);ctx.closePath();
+        const shard=ctx.createLinearGradient(x-10,y-30,x+12,y+5);shard.addColorStop(0,'#9b5e3d');shard.addColorStop(1,'#48271e');
+        ctx.fillStyle=shard;ctx.fill();ctx.strokeStyle='rgba(255,229,194,.4)';ctx.lineWidth=1;ctx.stroke();
+      }
+    }
+
+    // Topper sits above the cake on two fine gold stems.
+    if(topper!=='None'){
+      const topperText=topper==='Custom topper'?'YOUR TEXT':topper;
+      const topperY=Math.max(58,topY-topR*.40-68);
+      ctx.strokeStyle='#a47a42';ctx.lineWidth=3;
+      ctx.beginPath();ctx.moveTo(cx-28,topperY+18);ctx.lineTo(cx-18,topY-8);ctx.moveTo(cx+28,topperY+18);ctx.lineTo(cx+18,topY-8);ctx.stroke();
+      ctx.font='600 23px Georgia';ctx.textAlign='center';ctx.textBaseline='middle';
+      const plaque=ctx.measureText(topperText).width+35;
+      roundedPath(cx-plaque/2,topperY-17,plaque,40,9);
+      const pg=ctx.createLinearGradient(cx-plaque/2,topperY-17,cx+plaque/2,topperY+22);
+      pg.addColorStop(0,'#f7e3b3');pg.addColorStop(1,'#bb8b4a');ctx.fillStyle=pg;ctx.fill();
+      ctx.fillStyle='#633b2b';ctx.fillText(topperText,cx,topperY+2,plaque-12);
+    }
+
+    // A discreet edible plaque on the front makes the customer's message readable.
+    if(selectedShape!=='number'){
+      const plaqueY=(tierData[0].y+tierData[0].h*.58);
+      const plaqueW=Math.min(300,topTier.r*1.35);
+      const plaqueH=45;
+      ctx.save();ctx.shadowColor='rgba(49,21,29,.20)';ctx.shadowBlur=10;ctx.shadowOffsetY=5;
+      roundedPath(cx-plaqueW/2,plaqueY-plaqueH/2,plaqueW,plaqueH,10);
+      const plaque=ctx.createLinearGradient(cx-plaqueW/2,plaqueY-plaqueH/2,cx+plaqueW/2,plaqueY+plaqueH/2);
+      plaque.addColorStop(0,'#fff8ed');plaque.addColorStop(.55,'#f0ddc1');plaque.addColorStop(1,'#fff8ed');
+      ctx.fillStyle=plaque;ctx.fill();ctx.restore();
+      ctx.strokeStyle='rgba(157,115,70,.42)';ctx.lineWidth=1.5;
+      roundedPath(cx-plaqueW/2+4,plaqueY-plaqueH/2+4,plaqueW-8,plaqueH-8,7);ctx.stroke();
+      ctx.fillStyle='#682c39';ctx.font=message.length>22?'italic 17px Georgia':'italic 21px Georgia';
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(message.slice(0,30),cx,plaqueY,plaqueW-22);
+    }
+
+    // Soft top highlight and stage accents.
+    ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle='#fff';ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(cx-topR*.16,topY-topRY*.33,topR*.42,topRY*.35,-.16,Math.PI*1.12,Math.PI*1.78);ctx.stroke();ctx.restore();
+    ctx.fillStyle='#c79b61';ctx.font='600 12px Arial';ctx.textAlign='center';ctx.letterSpacing='3px';
+    ctx.fillText("ANURADHA'S CAKES  ·  MADE WITH LOVE",cx,645);
+
+    $('#previewFlavour').textContent=flavour+' · '+size;
+    $('#previewOccasion').textContent=$('#cakeOccasion').value+' cake · '+shape;
+    $('#previewSponge').textContent=flavour;
+    $('#previewFilling').textContent=filling;
+    $('#previewFinish').textContent=finish;
+    $('#previewLayers').textContent=tiers+' '+(tiers===1?'tier':'tiers');
+    const shapeTextWrap=$('#cakeShapeTextWrap');
+    if(shapeTextWrap) shapeTextWrap.hidden=selectedShape!=='number';
     return true;
   }
-
-  // Premium live 3D cake preview with a 2D fallback for browsers without WebGL.
-  let cake3D = null;
-  let cake3DAttempted = false;
-  function initCake3D() {
-    if (cake3D) return true;
-    if (cake3DAttempted) return false;
-    cake3DAttempted = true;
-    if (!window.THREE) return false;
-    try {
-      const THREE = window.THREE;
-      const stage = $('.cake-stage');
-      const canvas = $('#cakeCanvas3d');
-      if (!stage || !canvas) return false;
-      const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true, preserveDrawingBuffer:true});
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-      renderer.setClearColor(0x000000, 0);
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(31, 1, .1, 100);
-      camera.position.set(5.25, 4.05, 8.15);
-      camera.lookAt(0, 1.35, 0);
-      scene.add(new THREE.HemisphereLight(0xfff4ee, 0x76535a, 2.05));
-      const key = new THREE.DirectionalLight(0xfff1df, 3.0);
-      key.position.set(-4.5, 8, 5.5); key.castShadow = true;
-      key.shadow.mapSize.set(1024, 1024);
-      key.shadow.camera.left = -5; key.shadow.camera.right = 5;
-      key.shadow.camera.top = 7; key.shadow.camera.bottom = -5;
-      scene.add(key);
-      const fill = new THREE.DirectionalLight(0xffc7d5, 1.25);
-      fill.position.set(5, 3.5, -4); scene.add(fill);
-      const rim = new THREE.PointLight(0xffdfbd, 1.1, 18);
-      rim.position.set(0, 5, -5); scene.add(rim);
-      const group = new THREE.Group();
-      group.rotation.y = -.32;
-      scene.add(group);
-      cake3D = {THREE,renderer,scene,camera,group,stage};
-      const resize = () => {
-        if (!cake3D) return;
-        const w = Math.max(1, stage.clientWidth);
-        const h = Math.max(1, stage.clientHeight);
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.render(scene, camera);
-      };
-      cake3D.resize = resize;
-      window.addEventListener('resize', resize, {passive:true});
-      if (window.ResizeObserver) {
-        cake3D.observer = new ResizeObserver(resize);
-        cake3D.observer.observe(stage);
-      }
-      resize();
-      canvas.style.display = 'block';
-      $('#cakeCanvas').style.display = 'none';
-      return true;
-    } catch (err) {
-      console.warn('3D cake preview unavailable; using the illustration preview.', err);
-      cake3D = null;
-      return false;
-    }
-  }
-
-  function cakeShapeGeometry(shape, radius, height, THREE) {
-    if (shape === 'Round') return new THREE.CylinderGeometry(radius, radius, height, 96, 1, false);
-    const s = new THREE.Shape();
-    if (shape === 'Heart') {
-      s.moveTo(0, -radius * .86);
-      s.bezierCurveTo(-radius * .32, -radius * .58, -radius * 1.02, -radius * .12, -radius * .82, radius * .43);
-      s.bezierCurveTo(-radius * .66, radius * .84, -radius * .17, radius * .94, 0, radius * .52);
-      s.bezierCurveTo(radius * .17, radius * .94, radius * .66, radius * .84, radius * .82, radius * .43);
-      s.bezierCurveTo(radius * 1.02, -radius * .12, radius * .32, -radius * .58, 0, -radius * .86);
-    } else {
-      const half = radius * .86, c = radius * .19;
-      s.moveTo(-half + c, -half); s.lineTo(half - c, -half); s.quadraticCurveTo(half, -half, half, -half + c);
-      s.lineTo(half, half - c); s.quadraticCurveTo(half, half, half - c, half);
-      s.lineTo(-half + c, half); s.quadraticCurveTo(-half, half, -half, half - c);
-      s.lineTo(-half, -half + c); s.quadraticCurveTo(-half, -half, -half + c, -half);
-      s.closePath();
-    }
-    const geometry = new THREE.ExtrudeGeometry(s, {
-      depth:height, bevelEnabled:true, bevelSegments:3, steps:1,
-      bevelSize:.025, bevelThickness:.025, curveSegments:28
-    });
-    geometry.translate(0, 0, -height / 2);
-    geometry.rotateX(-Math.PI / 2);
-    return geometry;
-  }
-
-  function cakeMaterial(color, THREE, roughness=.42, metalness=0) {
-    return new THREE.MeshStandardMaterial({color, roughness, metalness});
-  }
-
-  function disposeCakeGroup(group) {
-    while (group.children.length) {
-      const child = group.children[0];
-      group.remove(child);
-      child.traverse(node => {
-        if (node.geometry) node.geometry.dispose();
-        if (node.material) {
-          const materials = Array.isArray(node.material) ? node.material : [node.material];
-          materials.forEach(m => { if (m.map) m.map.dispose(); m.dispose(); });
-        }
-      });
-    }
-  }
-
-  function addCakeMessage(group, text, y, radius, THREE) {
-    const c = document.createElement('canvas');
-    c.width = 1024; c.height = 256;
-    const x = c.getContext('2d');
-    x.fillStyle = '#fff8ef'; x.strokeStyle = '#d5b18a'; x.lineWidth = 9;
-    x.beginPath(); x.roundRect(12, 12, 1000, 232, 42); x.fill(); x.stroke();
-    x.fillStyle = '#702337'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    let fontSize = text.length > 22 ? 68 : text.length > 14 ? 82 : 100;
-    x.font = '600 ' + fontSize + 'px Georgia, serif';
-    x.fillText(text.slice(0, 28), 512, 130, 920);
-    const texture = new THREE.CanvasTexture(c);
-    if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
-    const material = new THREE.MeshBasicMaterial({map:texture, transparent:true, side:THREE.DoubleSide});
-    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.42, .36), material);
-    plaque.position.set(0, y, radius * .965);
-    group.add(plaque);
-  }
-
-  function addRosette(group, x, y, z, size, THREE, colour='#fff7f0') {
-    const mat=cakeMaterial(colour,THREE,.31),points=[];
-    for(let i=0;i<=36;i++){
-      const t=i/36,angle=t*Math.PI*2*1.55,radius=size*(.72-.53*t);
-      points.push(new THREE.Vector3(x+Math.cos(angle)*radius,y+t*size*.72,z+Math.sin(angle)*radius));
-    }
-    const curve=new THREE.CatmullRomCurve3(points);
-    const piping=new THREE.Mesh(new THREE.TubeGeometry(curve,48,size*.135,7,false),mat);
-    piping.castShadow=true;group.add(piping);
-    const centre=new THREE.Mesh(new THREE.SphereGeometry(size*.13,16,12),mat);
-    centre.position.set(x,y+size*.73,z);group.add(centre);
-  }
-
 
   function getFlavourPalette(flavour) {
     const palettes = {
@@ -735,7 +679,6 @@
   }
 
   function cakeDraw() {
-    // Canvas preview is the reliable renderer on Android, iOS and desktop.
     const webglCanvas=$('#cakeCanvas3d');
     if(webglCanvas) webglCanvas.style.display='none';
     const canvas=$('#cakeCanvas');
@@ -753,15 +696,42 @@
   }
 
   function shade(hex,percent){const n=parseInt(hex.replace('#',''),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;const t=percent<0?0:255,p=Math.abs(percent)/100;r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return `rgb(${r},${g},${b})`;}
+  function selectedCakeDecorations() {
+    return $$('#cakeDecorations [data-decoration].is-selected').map(el=>el.dataset.decoration);
+  }
   function cakeSummary() {
+    const flavour=$('#cakeFlavour').value;
+    const palette=getFlavourPalette(flavour);
     return {
-      flavour:$('#cakeFlavour').value,size:$('#cakeSize').value,shape:$('#cakeShape').value,shapeText:$('#cakeShapeText')?.value.trim()||'',tiers:$('#cakeTiers').value,
-      finish:$('#cakeFinish').value,occasion:$('#cakeOccasion').value,colour:selectedColour||getFlavourPalette($('#cakeFlavour').value).buttercream,message:$('#cakeMessage').value.trim(),
-      name:$('#customerName').value.trim(),phone:$('#customerPhone').value.trim(),branch:$('#cakeBranch').value,date:$('#cakeDate').value,notes:$('#cakeNotes').value.trim()
+      flavour,size:$('#cakeSize').value,shape:$('#cakeShape').value,
+      shapeText:$('#cakeShapeText')?.value.trim()||'',tiers:$('#cakeTiers').value,
+      filling:$('#cakeFilling').value,finish:$('#cakeFinish').value,
+      occasion:$('#cakeOccasion').value,topper:$('#cakeTopper').value,
+      colour:selectedColour||$('#cakeCustomColour')?.value||palette.buttercream,
+      decorations:selectedCakeDecorations(),message:$('#cakeMessage').value.trim(),
+      name:$('#customerName').value.trim(),phone:$('#customerPhone').value.trim(),
+      branch:$('#cakeBranch').value,date:$('#cakeDate').value,notes:$('#cakeNotes').value.trim()
     };
   }
   function summaryText(s) {
-    return `Hello Anuradha's Cakes! I'd like to enquire about a customised cake.\n\nCUSTOM CAKE DETAILS\n• Flavour: ${s.flavour}\n• Size: ${s.size}\n• Shape: ${s.shape}${s.shape==='Number / Letter' ? ' ('+(s.shapeText||'18')+')' : ''}\n• Tiers: ${s.tiers}\n• Finish: ${s.finish}\n• Occasion: ${s.occasion}\n• Main colour: ${s.colour}\n• Cake message: ${s.message || 'Not specified'}\n\nCUSTOMER DETAILS\n• Name: ${s.name}\n• Phone: ${s.phone}\n• Branch: ${s.branch}\n• Required date: ${s.date || 'To be discussed'}\n• Extra details: ${s.notes || 'None'}\n\nPlease review the cake preview image. If WhatsApp opened separately, attach the downloaded PNG before sending. Kindly confirm availability, final design and price.`;
+    return "Hello Anuradha's Cakes! I would like to order a customised cake.\n\n"+
+      "MY CAKE DESIGN\n"+
+      "• Sponge flavour: "+s.flavour+"\n"+
+      "• Weight: "+s.size+"\n"+
+      "• Shape: "+s.shape+(s.shape==='Number / Letter'?' ('+(s.shapeText||'18')+')':'')+"\n"+
+      "• Tiers: "+s.tiers+"\n"+
+      "• Filling: "+s.filling+"\n"+
+      "• Frosting: "+s.finish+"\n"+
+      "• Icing colour: "+s.colour+"\n"+
+      "• Decorations: "+(s.decorations.length?s.decorations.join(', '):'None')+"\n"+
+      "• Topper: "+s.topper+"\n"+
+      "• Occasion: "+s.occasion+"\n"+
+      "• Cake message: "+(s.message||'Not specified')+"\n\n"+
+      "CUSTOMER DETAILS\n"+
+      "• Name: "+s.name+"\n• Phone: "+s.phone+"\n"+
+      "• Branch: "+s.branch+"\n• Required date: "+(s.date||'To be discussed')+"\n"+
+      "• Notes: "+(s.notes||'None')+"\n\n"+
+      "I am sharing my cake design preview. Please confirm availability, final design and price.";
   }
   function activePreviewDataUrl() {
     cakeDraw();
@@ -837,8 +807,26 @@
     $('#heroPrev').addEventListener('click',()=>{slideIndex=(slideIndex-1+banners.length)%banners.length;renderBanners();resetSlideTimer();});
     $('#heroNext').addEventListener('click',()=>{slideIndex=(slideIndex+1)%banners.length;renderBanners();resetSlideTimer();});
     $$('#customize select,#customize input,#customize textarea').forEach(el=>{el.addEventListener('input',cakeDraw);el.addEventListener('change',cakeDraw);});
-    $$('#colourSwatches .swatch').forEach(btn=>btn.addEventListener('click',()=>{$$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));btn.classList.add('active');selectedColour=btn.dataset.colour;cakeDraw();}));
-    $('#cakeFlavour').addEventListener('change',()=>{selectedColour=null;$$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));cakeDraw();});
+    $('#colourSwatches .swatch').forEach(btn=>btn.addEventListener('click',()=>{
+      $('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
+      btn.classList.add('active');selectedColour=btn.dataset.colour;
+      const picker=$('#cakeCustomColour');if(picker)picker.value=selectedColour;
+      cakeDraw();
+    }));
+    $('#cakeCustomColour').addEventListener('input',()=>{
+      selectedColour=$('#cakeCustomColour').value;
+      $('#colourSwatches .swatch').forEach(x=>x.classList.toggle('active',x.dataset.colour===selectedColour));
+      cakeDraw();
+    });
+    $('#cakeDecorations [data-decoration]').forEach(btn=>btn.addEventListener('click',()=>{
+      btn.classList.toggle('is-selected');
+      cakeDraw();
+    }));
+    $('#cakeFlavour').addEventListener('change',()=>{
+      selectedColour=null;$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
+      const picker=$('#cakeCustomColour');if(picker)picker.value=getFlavourPalette($('#cakeFlavour').value).buttercream;
+      cakeDraw();
+    });
     $('#downloadCake').addEventListener('click',downloadPreview);
     $('#sendCustomOrder').addEventListener('click',sendOrder);
     $('#cakeDate').min=new Date().toISOString().slice(0,10);
