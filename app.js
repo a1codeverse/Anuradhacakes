@@ -710,8 +710,8 @@
     $('#cakeMessage').value='Happy Birthday!';
     selectedColour=null;
     const picker=$('#cakeCustomColour');if(picker)picker.value='#684333';
-    $('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
-    $('#cakeDecorations [data-decoration]').forEach(btn=>{
+    $$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
+    $$('#cakeDecorations [data-decoration]').forEach(btn=>{
       btn.classList.toggle('is-selected',btn.dataset.decoration==='pearls');
       btn.setAttribute('aria-pressed',String(btn.classList.contains('is-selected')));
     });
@@ -822,25 +822,25 @@
       slideIndex=0;
     } catch(e) { console.warn('Demo preview could not be read',e); }
     $('#year').textContent=new Date().getFullYear();
-    $$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
+    $$$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
     const menu=$('#menuToggle');menu.addEventListener('click',()=>{const isOpen=$('#mainNav').classList.toggle('open');menu.setAttribute('aria-expanded',String(isOpen));});
     $$('#mainNav a').forEach(a=>a.addEventListener('click',()=>{$('#mainNav').classList.remove('open');menu.setAttribute('aria-expanded','false');}));
     $$('#productFilters button').forEach(btn=>btn.addEventListener('click',()=>{$$('#productFilters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeFilter=btn.dataset.filter;renderProducts();}));
     $('#heroPrev').addEventListener('click',()=>{slideIndex=(slideIndex-1+banners.length)%banners.length;renderBanners();resetSlideTimer();});
     $('#heroNext').addEventListener('click',()=>{slideIndex=(slideIndex+1)%banners.length;renderBanners();resetSlideTimer();});
     $$('#customize select,#customize input,#customize textarea').forEach(el=>{el.addEventListener('input',cakeDraw);el.addEventListener('change',cakeDraw);});
-    $('#colourSwatches .swatch').forEach(btn=>btn.addEventListener('click',()=>{
-      $('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
+    $$('#colourSwatches .swatch').forEach(btn=>btn.addEventListener('click',()=>{
+      $$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
       btn.classList.add('active');selectedColour=btn.dataset.colour;
       const picker=$('#cakeCustomColour');if(picker)picker.value=selectedColour;
       cakeDraw();
     }));
     $('#cakeCustomColour').addEventListener('input',()=>{
       selectedColour=$('#cakeCustomColour').value;
-      $('#colourSwatches .swatch').forEach(x=>x.classList.toggle('active',x.dataset.colour===selectedColour));
+      $$('#colourSwatches .swatch').forEach(x=>x.classList.toggle('active',x.dataset.colour===selectedColour));
       cakeDraw();
     });
-    $('#cakeDecorations [data-decoration]').forEach(btn=>{
+    $$('#cakeDecorations [data-decoration]').forEach(btn=>{
       btn.setAttribute('aria-pressed',String(btn.classList.contains('is-selected')));
       btn.addEventListener('click',()=>{
         btn.classList.toggle('is-selected');
@@ -850,7 +850,7 @@
     });
     $('#resetCake').addEventListener('click',resetCakeDesign);
     $('#cakeFlavour').addEventListener('change',()=>{
-      selectedColour=null;$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
+      selectedColour=null;$$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
       const picker=$('#cakeCustomColour');if(picker)picker.value=getFlavourPalette($('#cakeFlavour').value).buttercream;
       cakeDraw();
     });
