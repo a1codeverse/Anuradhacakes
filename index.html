@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261202u">
+  <link rel="stylesheet" href="styles.css?v=20261202w">
   <script src="supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="theme-art.js?v=20261202t"></script>
 </head>
@@ -69,17 +69,84 @@
     </section>
 
     <section class="customizer-section section-pad" id="customize">
-      <div class="customizer-heading"><p class="eyebrow">YOUR IDEA, OUR ICING</p><h2>A cake that's <em>uniquely you.</em></h2><p>Pick your flavour, finish and little details. Watch your cake come together as you design it.</p></div>
-      <div class="customizer-layout">
-        <div class="customizer-form">
-          <div class="form-step"><span class="step-number">01</span><div class="step-content"><h3>Choose your cake</h3><div class="field-grid"><label>Flavour<select id="cakeFlavour"><option>Chocolate</option><option>Vanilla</option><option>Butterscotch</option><option>Red velvet</option><option>Black forest</option><option>Fresh fruit</option><option>Custom flavour</option></select></label><label>Size<select id="cakeSize"><option>0.5 kg</option><option selected>1 kg</option><option>1.5 kg</option><option>2 kg</option><option>3 kg</option><option>4 kg+</option></select></label><label>Shape<select id="cakeShape"><option>Round</option><option>Heart</option><option>Square</option><option>Number / Letter</option></select></label><label>Tiers<select id="cakeTiers"><option>Single tier</option><option>2 tiers</option><option>3 tiers</option></select></label></div><label class="message-label" id="cakeShapeTextWrap" hidden>Number or letter<input id="cakeShapeText" maxlength="2" value="18" placeholder="e.g. 18 or A"></label></div></div>
-          <div class="form-step"><span class="step-number">02</span><div class="step-content"><h3>Choose your look</h3><div class="field-grid"><label>Finish<select id="cakeFinish"><option>Buttercream</option><option>Whipped cream</option><option>Chocolate ganache</option><option>Fondant finish</option></select></label><label>Occasion<select id="cakeOccasion"><option>Birthday</option><option>Anniversary</option><option>Wedding</option><option>Baby shower</option><option>Graduation</option><option>Just because</option><option>Other</option></select></label></div><label class="full-label">Main colour</label><div class="colour-swatches" id="colourSwatches"><button class="swatch active" data-colour="#f3a9bf" style="--swatch:#f3a9bf" aria-label="Blush pink"></button><button class="swatch" data-colour="#8b1830" style="--swatch:#8b1830" aria-label="Berry red"></button><button class="swatch" data-colour="#d9b56d" style="--swatch:#d9b56d" aria-label="Champagne gold"></button><button class="swatch" data-colour="#9fc5b1" style="--swatch:#9fc5b1" aria-label="Sage green"></button><button class="swatch" data-colour="#a9c5ec" style="--swatch:#a9c5ec" aria-label="Powder blue"></button><button class="swatch" data-colour="#b9a0d6" style="--swatch:#b9a0d6" aria-label="Lavender"></button><button class="swatch" data-colour="#f4e8d7" style="--swatch:#f4e8d7" aria-label="Ivory"></button></div><label class="message-label">Message on cake<input id="cakeMessage" maxlength="32" placeholder="e.g. Happy Birthday!" value="Happy Birthday!"></label></div></div>
-          <div class="form-step"><span class="step-number">03</span><div class="step-content"><h3>Where should we send the sweetness?</h3><div class="field-grid"><label>Your name<input id="customerName" placeholder="Your name" autocomplete="name"></label><label>Phone number<input id="customerPhone" type="tel" placeholder="10-digit mobile number" inputmode="numeric"></label><label>Preferred branch<select id="cakeBranch"><option>Jabalpur</option><option>Indore</option></select></label><label>When do you need it?<input id="cakeDate" type="date"></label></div><label class="message-label">Any extra details? <textarea id="cakeNotes" rows="2" placeholder="Theme reference, allergies, delivery area, or anything else..."></textarea></label></div></div>
-          <div class="customizer-actions"><button class="button button-dark" id="sendCustomOrder">Send design on WhatsApp <span>↗</span></button><button class="button button-light" id="downloadCake">Download preview ↓</button></div><p class="micro-note">This is a design preview, not a final product or price quote. Our team will confirm availability, details and pricing with you. To share the picture, attach the downloaded preview in WhatsApp.</p>
+  <div class="customizer-heading">
+    <p class="eyebrow">THE ANURADHA'S CAKES DESIGN STUDIO</p>
+    <h2>Your cake. Your <em>kind of magic.</em></h2>
+    <p>Build your celebration cake layer by layer. Every choice updates your preview instantly.</p>
+    <div class="studio-trust-row"><span>✦ Made to order</span><span>✦ Designed by you</span><span>✦ Finished by our bakers</span></div>
+  </div>
+  <div class="customizer-layout">
+    <div class="customizer-form">
+      <div class="studio-step">
+        <div class="studio-step-heading"><span class="step-number">01</span><div><p class="step-kicker">THE FOUNDATION</p><h3>Choose your cake</h3><small>Start with the flavour, size and shape.</small></div></div>
+        <div class="field-grid">
+          <label>Flavour<select id="cakeFlavour"><option>Chocolate</option><option>Vanilla</option><option>Butterscotch</option><option>Red velvet</option><option>Black forest</option><option>Fresh fruit</option><option>Custom flavour</option></select></label>
+          <label>Weight<select id="cakeSize"><option>0.5 kg</option><option selected>1 kg</option><option>1.5 kg</option><option>2 kg</option><option>3 kg</option><option>4 kg+</option></select></label>
+          <label>Shape<select id="cakeShape"><option>Round</option><option>Heart</option><option>Square</option><option>Number / Letter</option></select></label>
+          <label>Layers<select id="cakeTiers"><option>Single tier</option><option>2 tiers</option><option>3 tiers</option></select></label>
         </div>
-        <div class="preview-panel"><div class="preview-top"><span>YOUR LIVE PREVIEW</span><span class="preview-live"><i></i> LIVE</span></div><div class="cake-stage"><div class="preview-sparkle sparkle-one">✦</div><div class="preview-sparkle sparkle-two">✧</div><img id="cakePreviewFallback" src="assets/chocolate-chip-cake.webp" alt="Chocolate cake preview" loading="eager"><canvas id="cakeCanvas" width="700" height="620" aria-label="Live custom cake preview"></canvas></div><div class="preview-caption"><div><p id="previewFlavour">Chocolate · 1 kg</p><strong id="previewOccasion">A birthday made special</strong></div><span class="preview-heart">♡</span></div></div>
+        <label class="message-label" id="cakeShapeTextWrap" hidden>Number or letter on your cake<input id="cakeShapeText" maxlength="2" value="18" placeholder="For example: 18 or A"></label>
       </div>
-    </section>
+
+      <div class="studio-step">
+        <div class="studio-step-heading"><span class="step-number">02</span><div><p class="step-kicker">THE FLAVOUR STORY</p><h3>Pick the inside</h3><small>Choose the filling between your sponge layers.</small></div></div>
+        <div class="field-grid">
+          <label>Filling<select id="cakeFilling"><option value="Chocolate ganache">Chocolate ganache</option><option value="Vanilla cream">Vanilla cream</option><option value="Strawberry cream">Strawberry cream</option><option value="Butterscotch crunch">Butterscotch crunch</option><option value="Fresh fruit">Fresh fruit</option><option value="Cream cheese">Cream cheese</option></select></label>
+          <label>Frosting finish<select id="cakeFinish"><option>Buttercream</option><option>Whipped cream</option><option>Chocolate ganache</option><option>Fondant finish</option></select></label>
+          <label>Celebration<select id="cakeOccasion"><option>Birthday</option><option>Anniversary</option><option>Wedding</option><option>Baby shower</option><option>Graduation</option><option>Engagement</option><option>Just because</option><option>Other</option></select></label>
+          <label>Cake topper<select id="cakeTopper"><option value="None">No topper</option><option value="Happy Birthday">Happy Birthday</option><option value="Happy Anniversary">Happy Anniversary</option><option value="Best Wishes">Best Wishes</option><option value="Congratulations">Congratulations</option><option value="Custom topper">Custom topper (add in notes)</option></select></label>
+        </div>
+      </div>
+
+      <div class="studio-step">
+        <div class="studio-step-heading"><span class="step-number">03</span><div><p class="step-kicker">THE FINISHING TOUCH</p><h3>Make it yours</h3><small>Choose a colour and the details you love.</small></div></div>
+        <label class="full-label">Icing colour</label>
+        <div class="colour-swatches" id="colourSwatches">
+          <button type="button" class="swatch" data-colour="#f3a9bf" style="--swatch:#f3a9bf" aria-label="Blush pink"></button>
+          <button type="button" class="swatch" data-colour="#8b1830" style="--swatch:#8b1830" aria-label="Berry red"></button>
+          <button type="button" class="swatch" data-colour="#d9b56d" style="--swatch:#d9b56d" aria-label="Champagne gold"></button>
+          <button type="button" class="swatch" data-colour="#9fc5b1" style="--swatch:#9fc5b1" aria-label="Sage green"></button>
+          <button type="button" class="swatch" data-colour="#a9c5ec" style="--swatch:#a9c5ec" aria-label="Powder blue"></button>
+          <button type="button" class="swatch" data-colour="#b9a0d6" style="--swatch:#b9a0d6" aria-label="Lavender"></button>
+          <button type="button" class="swatch" data-colour="#f4e8d7" style="--swatch:#f4e8d7" aria-label="Ivory"></button>
+          <label class="custom-colour-label">Custom<input id="cakeCustomColour" type="color" value="#684333" aria-label="Choose a custom icing colour"></label>
+        </div>
+        <label class="full-label">Decorations <span class="field-hint">Choose as many as you like</span></label>
+        <div class="decoration-options" id="cakeDecorations">
+          <button type="button" class="decoration-choice is-selected" data-decoration="pearls"><span>✧</span><b>Gold pearls</b></button>
+          <button type="button" class="decoration-choice" data-decoration="flowers"><span>✿</span><b>Floral piping</b></button>
+          <button type="button" class="decoration-choice" data-decoration="berries"><span>🍓</span><b>Fresh berries</b></button>
+          <button type="button" class="decoration-choice" data-decoration="macarons"><span>◉</span><b>Macarons</b></button>
+          <button type="button" class="decoration-choice" data-decoration="sprinkles"><span>✦</span><b>Sprinkles</b></button>
+          <button type="button" class="decoration-choice" data-decoration="chocolate"><span>▰</span><b>Choco shards</b></button>
+        </div>
+        <label class="message-label">Message on the cake<input id="cakeMessage" maxlength="32" placeholder="For example: Happy Birthday!" value="Happy Birthday!"></label>
+      </div>
+
+      <div class="studio-step studio-step-last">
+        <div class="studio-step-heading"><span class="step-number">04</span><div><p class="step-kicker">MAKE IT HAPPEN</p><h3>Order details</h3><small>Tell our bakery team how to reach you.</small></div></div>
+        <div class="field-grid">
+          <label>Your name<input id="customerName" placeholder="Your name" autocomplete="name"></label>
+          <label>Phone number<input id="customerPhone" type="tel" placeholder="10-digit mobile number" inputmode="numeric" autocomplete="tel"></label>
+          <label>Preferred branch<select id="cakeBranch"><option>Jabalpur</option><option>Indore</option></select></label>
+          <label>Required date<input id="cakeDate" type="date"></label>
+        </div>
+        <label class="message-label">Anything else we should know?<textarea id="cakeNotes" rows="3" placeholder="Theme, reference photo, delivery area, dietary requirements..."></textarea></label>
+      </div>
+
+      <div class="customizer-actions"><button class="button button-dark" id="sendCustomOrder">Share design & order <span>↗</span></button><button class="button button-light" id="downloadCake">Save cake image ↓</button></div>
+      <p class="micro-note">Your preview is a design guide. Our team will confirm the final look, availability and price before accepting the order.</p>
+    </div>
+
+    <aside class="preview-panel">
+      <div class="preview-top"><div><span class="preview-overline">YOUR PERSONAL CAKE STUDIO</span><strong>Live design preview</strong></div><span class="preview-live"><i></i> UPDATING LIVE</span></div>
+      <div class="cake-stage"><div class="preview-sparkle sparkle-one">✦</div><div class="preview-sparkle sparkle-two">✧</div><img id="cakePreviewFallback" src="assets/chocolate-chip-cake.webp" alt="Cake preview fallback" loading="eager"><canvas id="cakeCanvas" width="900" height="700" aria-label="Live custom cake preview"></canvas></div>
+      <div class="preview-caption"><div><p id="previewFlavour">Chocolate · 1 kg</p><strong id="previewOccasion">A birthday made special</strong></div><span class="preview-heart">♡</span></div>
+      <div class="preview-specs"><div><span>SPONGE</span><b id="previewSponge">Chocolate</b></div><div><span>FILLING</span><b id="previewFilling">Chocolate ganache</b></div><div><span>FINISH</span><b id="previewFinish">Buttercream</b></div><div><span>LAYERS</span><b id="previewLayers">1 tier</b></div></div>
+      <div class="preview-note"><span>✦</span><p>Made for your moment</p><small>Designed by you · Crafted by Anuradha's Cakes</small></div>
+    </aside>
+  </div>
+</section>
 
     <section class="dessert-section section section-pad" id="desserts">
       <div class="section-heading"><div><p class="eyebrow">BEYOND THE CAKE BOX</p><h2>Desserts & <em>little delights.</em></h2></div><p class="section-side-note">For tea-time cravings, thoughtful gifting or a treat-yourself kind of day.</p></div>
@@ -118,6 +185,6 @@
 
   <footer class="site-footer"><div class="footer-main"><a class="footer-brand" href="#home"><img src="assets/logo.webp" alt="Anuradha's Cakes"><span><strong>Anuradha's Cakes</strong><small id="footerTagline">A celebration of flavours</small></span></a><div class="footer-links"><div><span>EXPLORE</span><a href="#cakes">Cakes</a><a href="#desserts">Desserts & more</a><a href="#seasonal">Seasonal collection</a></div><div><span>LET'S CONNECT</span><a href="#customize">Custom cake enquiry</a><a href="#journal">Our journal</a><a href="#locations">Our branches</a></div><div><span>FOR THE OWNER</span><a href="admin.html">Owner panel ↗</a><small>Private access only</small></div></div></div><div class="footer-bottom"><span>© <span id="year"></span> Anuradha's Cakes. Made with love.</span><span>INDORE · JABALPUR · MADE FOR YOUR MOMENTS</span><a href="#home">Back to top ↑</a></div></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=20261202v"></script>
+  <script src="app.js?v=20261202w"></script>
 </body>
 </html>
