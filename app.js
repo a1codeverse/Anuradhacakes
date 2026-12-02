@@ -56,7 +56,7 @@
   let banners = [...evergreenBanners];
   let blogPosts = [];
   let seasonal = [{title:'Christmas',description:'Festive tables, thoughtful gifting and limited-edition flavours — our seasonal collection brings a little extra magic to every occasion.',image_url:'assets/floral-name-cake.webp',background:'linear-gradient(110deg,#f7eee2,#f3d7d9 55%,#e9c8c7)'},{title:'New Year'},{title:"Valentine's"},{title:'Diwali'},{title:'Just because'}];
-  let selectedColour = '#f3a9bf';
+  let selectedColour = null;
   let supabase = null;
   const configReady = Boolean(window.BAKERY_SUPABASE_URL && window.BAKERY_SUPABASE_ANON_KEY && window.supabase);
   if (configReady) supabase = window.supabase.createClient(window.BAKERY_SUPABASE_URL, window.BAKERY_SUPABASE_ANON_KEY);
@@ -237,7 +237,8 @@
     };
     const widths = layouts[tierCount].widths.map(v => v * sizeScale);
     const heights = layouts[tierCount].heights.map(v => v * sizeScale);
-    const baseColor = selectedColour;
+    const flavourPalette = getFlavourPalette(flavour);
+    const baseColor = selectedColour || flavourPalette.buttercream;
     const sideColor = shade(baseColor, -14);
     const isHeart = shape === 'Heart';
     const isSquare = shape === 'Square';
@@ -541,15 +542,70 @@
   }
 
   function addRosette(group, x, y, z, size, THREE, colour='#fff7f0') {
-    const mat = cakeMaterial(colour, THREE, .3);
-    const centre = new THREE.Mesh(new THREE.SphereGeometry(size * .36, 16, 12), mat);
-    centre.position.set(x, y, z); group.add(centre);
-    for (let i=0;i<6;i++) {
-      const a = i * Math.PI / 3;
-      const pearl = new THREE.Mesh(new THREE.SphereGeometry(size * .38, 16, 12), mat);
-      pearl.position.set(x + Math.cos(a) * size * .55, y + Math.sin(a) * size * .20, z + Math.sin(a) * size * .55);
-      group.add(pearl);
+    const mat=cakeMaterial(colour,THREE,.31),points=[];
+    for(let i=0;i<=36;i++){
+      const t=i/36,angle=t*Math.PI*2*1.55,radius=size*(.72-.53*t);
+      points.push(new THREE.Vector3(x+Math.cos(angle)*radius,y+t*size*.72,z+Math.sin(angle)*radius));
     }
+    const curve=new THREE.CatmullRomCurve3(points);
+    const piping=new THREE.Mesh(new THREE.TubeGeometry(curve,48,size*.135,7,false),mat);
+    piping.castShadow=true;group.add(piping);
+    const centre=new THREE.Mesh(new THREE.SphereGeometry(size*.13,16,12),mat);
+    centre.position.set(x,y+size*.73,z);group.add(centre);
+  }
+
+
+  function getFlavourPalette(flavour) {
+    const palettes = {
+      'Chocolate': {sponge:'#4b2b23', filling:'#3a211c', buttercream:'#684333', ganache:'#3b211c', accent:'#d5a06b'},
+      'Vanilla': {sponge:'#ead8b8', filling:'#fff3dc', buttercream:'#fff0d8', ganache:'#754832', accent:'#d5b47d'},
+      'Butterscotch': {sponge:'#b87a3e', filling:'#f1d19a', buttercream:'#d49a52', ganache:'#70402b', accent:'#c88942'},
+      'Red velvet': {sponge:'#8d3540', filling:'#fff2e9', buttercream:'#fff1e9', ganache:'#52242b', accent:'#b62f46'},
+      'Black forest': {sponge:'#482823', filling:'#f5e8dc', buttercream:'#f5e9df', ganache:'#3b211d', accent:'#bd3047'},
+      'Fresh fruit': {sponge:'#efd7b3', filling:'#fff2dd', buttercream:'#fff0dc', ganache:'#80513b', accent:'#c83e4e'},
+      'Custom flavour': {sponge:'#ead8b8', filling:'#fff3dc', buttercream:'#fff0d8', ganache:'#754832', accent:'#d5b47d'}
+    };
+    return palettes[flavour] || palettes['Vanilla'];
+  }
+
+  function makeCakeTexture(base, type, THREE) {
+    const c=document.createElement('canvas'); c.width=512; c.height=512;
+    const ctx=c.getContext('2d'); ctx.fillStyle=base; ctx.fillRect(0,0,512,512);
+    if(type==='sponge') {
+      for(let i=0;i<1800;i++) {
+        const x=Math.random()*512,y=Math.random()*512,r=.35+Math.random()*1.9;
+        ctx.fillStyle=Math.random()>.5?'rgba(65,36,25,.10)':'rgba(255,245,220,.20)';
+        ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+      }
+      for(let i=0;i<20;i++) {
+        const y=Math.random()*512;ctx.strokeStyle='rgba(255,245,225,.10)';ctx.lineWidth=1+Math.random()*2;
+        ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(512,y+(Math.random()-.5)*5);ctx.stroke();
+      }
+    } else {
+      for(let i=0;i<115;i++) {
+        const y=Math.random()*512;
+        ctx.strokeStyle=Math.random()>.5?'rgba(255,255,255,.095)':'rgba(74,37,31,.035)';
+        ctx.lineWidth=1+Math.random()*4;
+        ctx.beginPath();ctx.moveTo(Math.random()*40,y);ctx.bezierCurveTo(120,y-10,350,y+12,512,y+(Math.random()-.5)*8);ctx.stroke();
+      }
+      for(let i=0;i<180;i++) {
+        const x=Math.random()*512,y=Math.random()*512;
+        ctx.fillStyle='rgba(255,255,255,.06)';ctx.beginPath();ctx.arc(x,y,Math.random()*1.6,0,Math.PI*2);ctx.fill();
+      }
+    }
+    const texture=new THREE.CanvasTexture(c);
+    texture.wrapS=THREE.RepeatWrapping;texture.wrapT=THREE.RepeatWrapping;texture.repeat.set(2,1);
+    if(THREE.SRGBColorSpace) texture.colorSpace=THREE.SRGBColorSpace;
+    return texture;
+  }
+
+  function cakeFoodMaterial(base, type, THREE) {
+    const texture=makeCakeTexture(base,type,THREE);
+    return new THREE.MeshStandardMaterial({
+      color:0xffffff,map:texture,bumpMap:texture,
+      bumpScale:type==='sponge'?.026:.012,
+      roughness:type==='sponge'?.88:.72,metalness:0
+    });
   }
 
   function renderCake3D() {
@@ -569,14 +625,13 @@
     const radii = tierCount===3 ? [radiusBase, radiusBase*.73, radiusBase*.52]
       : tierCount===2 ? [radiusBase, radiusBase*.72] : [radiusBase];
     const heights = tierCount===3 ? [.88,.73,.62] : tierCount===2 ? [.98,.79] : [1.12];
-    const butterColour = selectedColour;
-    const isGanache = finish === 'Chocolate ganache';
-    const icingColour = isGanache ? '#4b2924' : finish === 'Whipped cream' ? '#fff8f1' : butterColour;
-    const bodyColour = flavour === 'Chocolate' || flavour === 'Black forest' ? '#54352e'
-      : flavour === 'Red velvet' ? '#8e3940' : flavour === 'Butterscotch' ? '#b47c43'
-      : flavour === 'Fresh fruit' ? '#f0d9bc' : '#e8d6be';
-    const fillingColour = flavour === 'Chocolate' || flavour === 'Black forest' ? '#4a251f'
-      : flavour === 'Red velvet' ? '#f3d5d0' : '#fff1dc';
+    const flavourPalette=getFlavourPalette(flavour);
+    const isGanache=finish==='Chocolate ganache';
+    const icingColour=isGanache?flavourPalette.ganache
+      : finish==='Whipped cream'?'#fff8f1'
+      : selectedColour || flavourPalette.buttercream;
+    const bodyColour=flavourPalette.sponge;
+    const fillingColour=flavourPalette.filling;
     const boardRadius = radiusBase + .28;
     const board = new THREE.Mesh(new THREE.CylinderGeometry(boardRadius,boardRadius,.13,96), cakeMaterial('#c79b60',THREE,.25,.28));
     board.position.y=.08; board.castShadow=true; board.receiveShadow=true; group.add(board);
@@ -589,18 +644,18 @@
     for (let i=0;i<tierCount;i++) {
       const radius=radii[i], h=heights[i];
       const geometry=cakeShapeGeometry(shape,radius,h,THREE);
-      const body = new THREE.Mesh(geometry,cakeMaterial(bodyColour,THREE,.52));
+      const body = new THREE.Mesh(geometry,cakeFoodMaterial(bodyColour,'sponge',THREE));
       body.position.y=base+h/2; body.castShadow=true; body.receiveShadow=true; group.add(body);
       const icingGeo=cakeShapeGeometry(shape,radius*1.012,.075,THREE);
-      const icing=new THREE.Mesh(icingGeo,cakeMaterial(icingColour,THREE,finish==='Fondant finish'?.27:.36));
+      const icing=new THREE.Mesh(icingGeo,cakeFoodMaterial(icingColour,'icing',THREE));
       icing.position.y=base+h+.035; icing.castShadow=true; group.add(icing);
 
       if (shape==='Round') {
-        const lowerBand = new THREE.Mesh(new THREE.TorusGeometry(radius*.985,.045,12,96),cakeMaterial(fillingColour,THREE,.38));
+        const lowerBand = new THREE.Mesh(new THREE.TorusGeometry(radius*1.012,.052,12,96),cakeMaterial(fillingColour,THREE,.42));
         lowerBand.rotation.x=Math.PI/2; lowerBand.position.y=base+h*.32; group.add(lowerBand);
-        const upperBand = new THREE.Mesh(new THREE.TorusGeometry(radius*.99,.036,12,96),cakeMaterial(fillingColour,THREE,.38));
+        const upperBand = new THREE.Mesh(new THREE.TorusGeometry(radius*1.012,.052,12,96),cakeMaterial(fillingColour,THREE,.42));
         upperBand.rotation.x=Math.PI/2; upperBand.position.y=base+h*.68; group.add(upperBand);
-        const rim = new THREE.Mesh(new THREE.TorusGeometry(radius*.965,.055,14,96),cakeMaterial(icingColour,THREE,.3));
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(radius*.965,.055,14,96),cakeFoodMaterial(icingColour,'icing',THREE));
         rim.rotation.x=Math.PI/2; rim.position.y=base+h+.045; group.add(rim);
       }
 
@@ -611,7 +666,7 @@
           const len=.16+(k%4)*.055;
           const drip=new THREE.Mesh(new THREE.SphereGeometry(.065,16,12),dripMat);
           drip.scale.set(.78,1.75+len,.78);
-          drip.position.set(Math.cos(angle)*radius*.985,base+h-.045-len*.30,Math.sin(angle)*radius*.985);
+          drip.position.set(Math.cos(angle)*radius*1.012,base+h-.045-len*.30,Math.sin(angle)*radius*1.012);
           group.add(drip);
         }
       } else if (finish==='Whipped cream') {
@@ -653,7 +708,7 @@
     }
     addRosette(group,0,topY+.18,0,.19,THREE,finish==='Chocolate ganache'?'#fff0e6':'#fff8f2');
     const label = shape==='Number / Letter' ? (shapeText||'18') : message;
-    addCakeMessage(group,label,base+.34,radiusBase,THREE);
+    addCakeMessage(group,label,.17+heights[0]*.54,radiusBase*1.015,THREE);
 
     $('#cakeCanvas').style.display='none';
     $('#cakeCanvas3d').style.display='block';
@@ -760,7 +815,8 @@
     $('#heroPrev').addEventListener('click',()=>{slideIndex=(slideIndex-1+banners.length)%banners.length;renderBanners();resetSlideTimer();});
     $('#heroNext').addEventListener('click',()=>{slideIndex=(slideIndex+1)%banners.length;renderBanners();resetSlideTimer();});
     $$('#customize select,#customize input,#customize textarea').forEach(el=>{el.addEventListener('input',cakeDraw);el.addEventListener('change',cakeDraw);});
-    $$('#colourSwatches .swatch').forEach(btn=>btn.addEventListener('click',()=>{$$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));btn.classList.add('active');selectedColour=btn.dataset.colour;cakeDraw();}));
+    $('#colourSwatches .swatch').forEach(btn=>btn.addEventListener('click',()=>{$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));btn.classList.add('active');selectedColour=btn.dataset.colour;cakeDraw();}));
+    $('#cakeFlavour').addEventListener('change',()=>{selectedColour=null;$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));cakeDraw();});
     $('#downloadCake').addEventListener('click',downloadPreview);
     $('#sendCustomOrder').addEventListener('click',sendOrder);
     $('#cakeDate').min=new Date().toISOString().slice(0,10);
