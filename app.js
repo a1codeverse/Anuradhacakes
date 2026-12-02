@@ -822,7 +822,7 @@
       slideIndex=0;
     } catch(e) { console.warn('Demo preview could not be read',e); }
     $('#year').textContent=new Date().getFullYear();
-    $$$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
+    $('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
     const menu=$('#menuToggle');menu.addEventListener('click',()=>{const isOpen=$('#mainNav').classList.toggle('open');menu.setAttribute('aria-expanded',String(isOpen));});
     $$('#mainNav a').forEach(a=>a.addEventListener('click',()=>{$('#mainNav').classList.remove('open');menu.setAttribute('aria-expanded','false');}));
     $$('#productFilters button').forEach(btn=>btn.addEventListener('click',()=>{$$('#productFilters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeFilter=btn.dataset.filter;renderProducts();}));
