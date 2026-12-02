@@ -720,7 +720,7 @@
       if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
         navigator.share({files:[file],title:"Anuradha's Cakes · Custom cake design",text:summaryText(s)})
           .then(()=>toast('Cake image and order details are ready to share. Select WhatsApp.'))
-          .catch(err=>{if(err.name!=='AbortError')toast('Sharing was unavailable. Download the preview and attach it in WhatsApp.');});
+          .catch(err=>{if(err.name!=='AbortError'){downloadPreview();window.open(url,'_blank','noopener,noreferrer');toast('Sharing was unavailable. The preview was downloaded; attach it in WhatsApp.');}});
         return;
       }
       downloadPreview();
