@@ -249,7 +249,7 @@
     const scale={'0.5 kg':.82,'1 kg':.94,'1.5 kg':1,'2 kg':1.04,'3 kg':1.10,'4 kg+':1.16}[size]||1;
     const radii=tiers===3?[170,126,91]:tiers===2?[190,137]:[205];
     const heights=tiers===3?[145,105,78]:tiers===2?[175,112]:[220];
-    const positions=tiers===3?[390,290,210]:tiers===2?[365,270]:[320];
+    const positions=tiers===3?[390,290,220]:tiers===2?[365,270]:[320];
     const boardR=225*scale;
     const fillingColours={
       'Chocolate ganache':'#4a241d','Vanilla cream':'#fff0d7','Strawberry cream':'#efb5c2',
