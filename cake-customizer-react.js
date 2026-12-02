@@ -59,6 +59,61 @@ function createShape(kind, r) {
   return shape;
 }
 
+function addTopper(root,label,topY,scale=1) {
+  if(!label || label==='None') return;
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.012*scale,.018*scale,.30*scale,10),new THREE.MeshStandardMaterial({color:'#c79a56',metalness:.45,roughness:.35}));
+  stem.position.set(0,topY+.14*scale,.18*scale);
+  root.add(stem);
+  const c=document.createElement('canvas');c.width=640;c.height=240;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#761526';ctx.beginPath();ctx.roundRect(18,18,604,204,45);ctx.fill();
+  ctx.strokeStyle='#d7b16e';ctx.lineWidth=9;ctx.stroke();
+  ctx.fillStyle='#fff8ed';ctx.font='600 55px Georgia,serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(label==='Custom topper'?'Made for you':label,320,120,550);
+  const texture=new THREE.CanvasTexture(c);texture.colorSpace=THREE.SRGBColorSpace;
+  const plaque=new THREE.Mesh(new THREE.PlaneGeometry(.78*scale,.29*scale),new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide}));
+  plaque.position.set(0,topY+.40*scale,.19*scale);
+  root.add(plaque);
+}
+
+function addExtraGLBDecorations(root,opts,topY) {
+  const mat=(colour,roughness=.4)=>new THREE.MeshStandardMaterial({color:colour,roughness});
+  const flags=[
+    ['berries',opts.decorations.berries,'#b72a43'],
+    ['macarons',opts.decorations.macarons,'#d79bb4'],
+    ['sprinkles',opts.decorations.sprinkles,'#d2a04b'],
+    ['chocolate',opts.decorations.chocolate,'#4b241d'],
+    ['flowers',opts.decorations.flowers,'#fff0df']
+  ];
+  flags.forEach(([kind,enabled,colour],idx)=>{
+    if(!enabled) return;
+    const count=kind==='sprinkles'?18:kind==='flowers'?5:5;
+    for(let i=0;i<count;i++){
+      const angle=(Math.PI*2*i)/count+idx*.21;
+      const radius=kind==='flowers'?.55:.42;
+      const x=Math.cos(angle)*radius,z=Math.sin(angle)*radius;
+      let mesh;
+      if(kind==='sprinkles'){
+        mesh=new THREE.Mesh(new THREE.BoxGeometry(.075,.018,.018),mat(colour,.4));
+        mesh.position.set(x,topY+.035,z);mesh.rotation.y=angle;
+      } else if(kind==='macarons'){
+        mesh=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.035,20),mat(colour,.5));
+        mesh.position.set(x,topY+.04,z);
+      } else if(kind==='chocolate'){
+        mesh=new THREE.Mesh(new THREE.ConeGeometry(.06,.18,4),mat(colour,.32));
+        mesh.position.set(x,topY+.10,z);
+      } else if(kind==='berries'){
+        mesh=new THREE.Mesh(new THREE.SphereGeometry(.065,14,10),new THREE.MeshPhysicalMaterial({color:colour,roughness:.28,clearcoat:.6}));
+        mesh.position.set(x,topY+.05,z);
+      } else {
+        mesh=new THREE.Mesh(new THREE.SphereGeometry(.065,14,10),mat(colour,.48));
+        mesh.scale.set(1.15,.45,.8);mesh.position.set(x,topY+.04,z);
+      }
+      mesh.castShadow=true;root.add(mesh);
+    }
+  });
+}
+
 function makeMessageTexture(message) {
   const c = document.createElement('canvas'); c.width=1024; c.height=256;
   const ctx=c.getContext('2d');
@@ -185,6 +240,7 @@ function HomeCakeStudio() {
         plaque.position.set(0,top+.045,0);
         root.add(plaque);
       }
+      addTopper(root,opts.topper,top,.9);
       return root;
     }
 
@@ -197,7 +253,7 @@ function HomeCakeStudio() {
       const baseBounds=new THREE.Box3().setFromObject(baseModel);
       const height=Math.max(.9,baseBounds.max.z-baseBounds.min.z);
       const factors=count===3?[1,.72,.52]:count===2?[1,.72]:[1];
-      let offset=0;
+      let offset=0, topY=0;
       factors.forEach((factor,index)=>{
         const clone=baseModel.clone(true);
         clone.traverse(obj=>{
@@ -223,14 +279,17 @@ function HomeCakeStudio() {
         tierWrap.position.y=offset;
         tierWrap.add(clone);
         root.add(tierWrap);
+        topY=offset+height*factor;
         offset+=height*factor*.78;
       });
       if(opts.message) {
         const lastFactor=factors[factors.length-1];
-        const texture=makeMessageTexture(opts.message);
+        const texture=makeMessageTexture(opts.shape==='Number / Letter'?(opts.shapeText||'18'):opts.message);
         const plaque=new THREE.Mesh(new THREE.PlaneGeometry(.82*lastFactor,.20*lastFactor),new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false}));
-        plaque.rotation.x=-Math.PI/2; plaque.position.set(0,offset+.015,0); root.add(plaque);
+        plaque.rotation.x=-Math.PI/2; plaque.position.set(0,topY+.015,0); root.add(plaque);
       }
+      addExtraGLBDecorations(root,opts,topY+.015);
+      addTopper(root,opts.topper,topY+.02,.85);
       root.scale.setScalar(scaleByWeight[opts.weight]||1);
       return root;
     }
@@ -475,7 +534,10 @@ function HomeCakeStudio() {
     h('aside',{className:'react-preview-card'},
       h('div',{className:'react-preview-head'},
         h('div',null,h('small',null,'YOUR PERSONAL CAKE STUDIO'),h('strong',null,'Live 3D design preview')),
-        h('span',{className:'react-live-badge'},h('i',null),'360° VIEW')
+        h('div',{className:'react-preview-head-actions'},
+          h('span',{className:'react-live-badge'},h('i',null),'360° VIEW'),
+          h('button',{type:'button',className:'react-design-reset',onClick:()=>setOptions({...defaults,decorations:{...defaults.decorations}})},'↺ Reset design')
+        )
       ),
       h('div',{className:'react-preview-stage'},
         h('canvas',{ref:canvasRef,className:'react-cake-canvas','aria-label':'Interactive 3D cake preview'}),
