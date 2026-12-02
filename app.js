@@ -685,7 +685,7 @@
     };
   }
   function summaryText(s) {
-    return `Hello Anuradha's Cakes! I'd like to enquire about a customised cake.\n\nCUSTOM CAKE DETAILS\n• Flavour: ${s.flavour}\n• Size: ${s.size}\n• Shape: ${s.shape}${s.shape==='Number / Letter' ? ' ('+(s.shapeText||'18')+')' : ''}\n• Tiers: ${s.tiers}\n• Finish: ${s.finish}\n• Occasion: ${s.occasion}\n• Main colour: ${s.colour}\n• Cake message: ${s.message || 'Not specified'}\n\nCUSTOMER DETAILS\n• Name: ${s.name}\n• Phone: ${s.phone}\n• Branch: ${s.branch}\n• Required date: ${s.date || 'To be discussed'}\n• Extra details: ${s.notes || 'None'}\n\nI have downloaded the cake design preview and will attach it here. Please confirm availability, final design and price.`;
+    return `Hello Anuradha's Cakes! I'd like to enquire about a customised cake.\n\nCUSTOM CAKE DETAILS\n• Flavour: ${s.flavour}\n• Size: ${s.size}\n• Shape: ${s.shape}${s.shape==='Number / Letter' ? ' ('+(s.shapeText||'18')+')' : ''}\n• Tiers: ${s.tiers}\n• Finish: ${s.finish}\n• Occasion: ${s.occasion}\n• Main colour: ${s.colour}\n• Cake message: ${s.message || 'Not specified'}\n\nCUSTOMER DETAILS\n• Name: ${s.name}\n• Phone: ${s.phone}\n• Branch: ${s.branch}\n• Required date: ${s.date || 'To be discussed'}\n• Extra details: ${s.notes || 'None'}\n\nPlease review the cake preview image. If WhatsApp opened separately, attach the downloaded PNG before sending. Kindly confirm availability, final design and price.`;
   }
   function activePreviewDataUrl() {
     cakeDraw();
@@ -714,7 +714,7 @@
     if(!s.phone || s.phone.replace(/\D/g,'').length<10){toast('Please enter a valid 10-digit phone number.');$('#customerPhone').focus();return;}
     if(s.date && new Date(s.date+'T00:00:00') < new Date(new Date().toDateString())){toast('Please choose today or a future date.');$('#cakeDate').focus();return;}
     const number=(window.BAKERY_WHATSAPP_NUMBER||'').replace(/\D/g,'');
-    const url='https://wa.me/'+number+'?text='+encodeURIComponent(summaryText(s));
+    const url=(number ? 'https://wa.me/'+number : 'https://wa.me/')+'?text='+encodeURIComponent(summaryText(s));
     try {
       const file=imageFileFromDataUrl(activePreviewDataUrl());
       if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
