@@ -735,7 +735,7 @@
   function cakeSummary() {
     return {
       flavour:$('#cakeFlavour').value,size:$('#cakeSize').value,shape:$('#cakeShape').value,shapeText:$('#cakeShapeText')?.value.trim()||'',tiers:$('#cakeTiers').value,
-      finish:$('#cakeFinish').value,occasion:$('#cakeOccasion').value,colour:selectedColour,message:$('#cakeMessage').value.trim(),
+      finish:$('#cakeFinish').value,occasion:$('#cakeOccasion').value,colour:selectedColour||getFlavourPalette($('#cakeFlavour').value).buttercream,message:$('#cakeMessage').value.trim(),
       name:$('#customerName').value.trim(),phone:$('#customerPhone').value.trim(),branch:$('#cakeBranch').value,date:$('#cakeDate').value,notes:$('#cakeNotes').value.trim()
     };
   }
@@ -809,6 +809,7 @@
       slideIndex=0;
     } catch(e) { console.warn('Demo preview could not be read',e); }
     $('#year').textContent=new Date().getFullYear();
+    $('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
     const menu=$('#menuToggle');menu.addEventListener('click',()=>{const isOpen=$('#mainNav').classList.toggle('open');menu.setAttribute('aria-expanded',String(isOpen));});
     $$('#mainNav a').forEach(a=>a.addEventListener('click',()=>{$('#mainNav').classList.remove('open');menu.setAttribute('aria-expanded','false');}));
     $$('#productFilters button').forEach(btn=>btn.addEventListener('click',()=>{$$('#productFilters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');activeFilter=btn.dataset.filter;renderProducts();}));
