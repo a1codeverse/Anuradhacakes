@@ -42,6 +42,10 @@ function cakePalette(flavour) {
 
 function createShape(kind, r) {
   const shape = new THREE.Shape();
+  if (kind === 'Round') {
+    shape.absarc(0,0,r,0,Math.PI*2,false);
+    return shape;
+  }
   if (kind === 'Square') {
     const c = r * 0.12;
     shape.moveTo(-r+c,-r);
@@ -229,8 +233,11 @@ function HomeCakeStudio() {
         top=addProceduralTier(root,opts.shape==='Number / Letter'?'Round':opts.shape,1.0*factor,heights[i],base,opts);
         base=top-.015;
       });
-      const board=new THREE.Mesh(new THREE.CylinderGeometry(1.16,1.16,.10,80),makeMaterial('#c79a56',.3,.3));
-      board.position.y=.055; board.castShadow=true; board.receiveShadow=true; root.add(board);
+      const boardShape=opts.shape==='Number / Letter'?'Round':opts.shape;
+      const boardGeo=new THREE.ExtrudeGeometry(createShape(boardShape,1.14),{depth:.10,bevelEnabled:true,bevelSegments:2,bevelSize:.025,bevelThickness:.02,curveSegments:48});
+      boardGeo.rotateX(-Math.PI/2);
+      const board=new THREE.Mesh(boardGeo,makeMaterial('#c79a56',.3,.3));
+      board.position.y=.025; board.castShadow=true; board.receiveShadow=true; root.add(board);
 
       const label=opts.shape==='Number / Letter'?(opts.shapeText||'18'):opts.message;
       if(label) {
