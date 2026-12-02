@@ -272,3 +272,9 @@
  .customizer-actions .button{width:100%}
  .micro-note{margin:8px 0 0;font-size:9px}
 }
+
+.preview-top-actions{display:flex;align-items:center;gap:13px}
+.reset-design-btn{border:1px solid rgba(130,74,83,.28);border-radius:20px;background:rgba(255,250,245,.58);padding:7px 12px;color:#7e4651;font-size:9px;font-weight:700}
+.reset-design-btn:hover{background:#fffaf5;border-color:#bd8190}
+.decoration-choice:focus-visible,.reset-design-btn:focus-visible,.swatch:focus-visible{outline:2px solid #8d2741;outline-offset:3px}
+@media(max-width:600px){.preview-top-actions{gap:8px;flex-direction:column;align-items:flex-end}.reset-design-btn{padding:6px 10px}}
