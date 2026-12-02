@@ -9,7 +9,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261202x">
+  <link rel="stylesheet" href="styles.css?v=20261202y">
+  <link rel="stylesheet" href="cake-customizer-react.css?v=20261202r">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+  <script type="module" src="cake-customizer-react.js?v=20261202r"></script>
   <script src="supabase-config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="theme-art.js?v=20261202t"></script>
 </head>
@@ -22,7 +27,7 @@
     </a>
     <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
     <nav class="main-nav" id="mainNav">
-      <a href="#cakes">Cakes</a><a href="#desserts">Desserts & more</a><a href="#seasonal">Seasonal</a><a href="cake-studio-3d.html">3D Studio</a><a href="#customize">Customise</a><a href="#journal">Journal</a><a href="#locations">Our branches</a>
+      <a href="#cakes">Cakes</a><a href="#desserts">Desserts & more</a><a href="#seasonal">Seasonal</a><a href="#customize">3D Studio</a><a href="#customize">Customise</a><a href="#journal">Journal</a><a href="#locations">Our branches</a>
     </nav>
     <a class="header-cta" href="#customize">Create your cake <span>↗</span></a>
   </header>
@@ -73,9 +78,10 @@
     <p class="eyebrow">THE ANURADHA'S CAKES DESIGN STUDIO</p>
     <h2>Your cake. Your <em>kind of magic.</em></h2>
     <p>Build your celebration cake layer by layer. Every choice updates your preview instantly.</p>
-    <div class="studio-trust-row"><span>✦ Made to order</span><span>✦ Designed by you</span><span>✦ Finished by our bakers</span></div><a class="button button-outline" href="cake-studio-3d.html">Try the 3D Cake Studio <span>↗</span></a>
+    <div class="studio-trust-row"><span>✦ Made to order</span><span>✦ Designed by you</span><span>✦ Finished by our bakers</span></div><a class="button button-outline" href="#reactCakeCustomizerRoot">Design your cake in 3D <span>↗</span></a>
   </div>
-  <div class="customizer-layout">
+  <div id="reactCakeCustomizerRoot"></div>
+  <div class="legacy-customizer"><div class="customizer-layout">
     <div class="customizer-form">
       <div class="studio-step">
         <div class="studio-step-heading"><span class="step-number">01</span><div><p class="step-kicker">THE FOUNDATION</p><h3>Choose your cake</h3><small>Start with the flavour, size and shape.</small></div></div>
@@ -145,7 +151,7 @@
       <div class="preview-specs"><div><span>SPONGE</span><b id="previewSponge">Chocolate</b></div><div><span>FILLING</span><b id="previewFilling">Chocolate ganache</b></div><div><span>FINISH</span><b id="previewFinish">Buttercream</b></div><div><span>LAYERS</span><b id="previewLayers">1 tier</b></div></div>
       <div class="preview-note"><span>✦</span><p>Made for your moment</p><small>Designed by you · Crafted by Anuradha's Cakes</small></div>
     </aside>
-  </div>
+  </div></div>
 </section>
 
     <section class="dessert-section section section-pad" id="desserts">

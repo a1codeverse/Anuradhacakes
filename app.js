@@ -45,7 +45,7 @@
   ];
   presets.push(...(window.BakeryThemeArt?.catalog || []));
 
-  const evergreenBannerIds = ['anniversary','customcake','cakes','signature'];
+  const evergreenBannerIds = ['anniversary','customcake','cakes','birthday','signature'];
 
 
   let products = [...defaultProducts];
