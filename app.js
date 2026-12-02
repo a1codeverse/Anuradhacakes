@@ -145,7 +145,18 @@
   function resetSlideTimer() {
     clearInterval(slideTimer);
     if (banners.length < 2) return;
-    slideTimer = setInterval(() => { const oldLength=banners.length; rebuildHomepageSlides(); if(oldLength!==banners.length)slideIndex=0;else slideIndex=(slideIndex+1)%banners.length; renderBanners(); }, 5000);
+    slideTimer = setInterval(() => {
+      if (document.hidden) return;
+      try {
+        const oldLength=banners.length;
+        rebuildHomepageSlides();
+        if(oldLength!==banners.length) slideIndex=0;
+        else slideIndex=(slideIndex+1)%banners.length;
+        renderBanners();
+      } catch(err) {
+        console.error('Banner slide could not render:',err);
+      }
+    }, 5000);
   }
   function renderSeasonal() {
     $('#seasonalChips').innerHTML = seasonal.map(s => `<span>${escapeHtml(typeof s === 'string' ? s : s.title)}</span>`).join('');
@@ -168,7 +179,8 @@
       img.addEventListener('error', () => {
         if (img.dataset.fallbackApplied) return;
         img.dataset.fallbackApplied = 'true';
-        img.src = 'assets/pink-floral-cake.webp';
+        // Use a different known asset rather than retrying the failed source.
+        img.src = 'assets/chocolate-fan-cake.webp';
       }, {once:true});
     });
   }
@@ -216,9 +228,9 @@
   function roundedRect(ctx,x,y,w,h,r){ctx.beginPath();if(typeof ctx.roundRect==='function')ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);ctx.fill();}
   function cakeDraw2D() {
     const canvas = $('#cakeCanvas');
-    if (!canvas) return;
+    if (!canvas) return false;
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    if (!ctx) return false;
     const W = 700, H = 620;
     ctx.clearRect(0, 0, W, H);
     const flavour = $('#cakeFlavour').value;
@@ -410,6 +422,7 @@
     $('#previewOccasion').textContent = `A ${$('#cakeOccasion').value.toLowerCase()} made special`;
     const shapeTextWrap = $('#cakeShapeTextWrap');
     if (shapeTextWrap) shapeTextWrap.hidden = !isNumberCake;
+    return true;
   }
 
   // Premium live 3D cake preview with a 2D fallback for browsers without WebGL.
@@ -722,12 +735,21 @@
   }
 
   function cakeDraw() {
-    // Reliable preview for every device: do not rely on WebGL initialisation.
+    // Canvas preview is the reliable renderer on Android, iOS and desktop.
     const webglCanvas=$('#cakeCanvas3d');
     if(webglCanvas) webglCanvas.style.display='none';
     const canvas=$('#cakeCanvas');
+    const fallback=$('#cakePreviewFallback');
     if(canvas) canvas.style.display='block';
-    cakeDraw2D();
+    try {
+      const drawn=cakeDraw2D();
+      if(fallback) fallback.style.display=drawn?'none':'block';
+      if(!drawn && canvas) canvas.style.display='none';
+    } catch(err) {
+      console.error('Cake preview could not be drawn:',err);
+      if(canvas) canvas.style.display='none';
+      if(fallback) fallback.style.display='block';
+    }
   }
 
   function shade(hex,percent){const n=parseInt(hex.replace('#',''),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;const t=percent<0?0:255,p=Math.abs(percent)/100;r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return `rgb(${r},${g},${b})`;}
@@ -820,7 +842,13 @@
     $('#downloadCake').addEventListener('click',downloadPreview);
     $('#sendCustomOrder').addEventListener('click',sendOrder);
     $('#cakeDate').min=new Date().toISOString().slice(0,10);
-    attachImageFallbacks();renderProducts();renderBanners();renderSeasonal();cakeDraw();resetSlideTimer();loadRemoteContent();
+    attachImageFallbacks();
+    try { renderProducts(); } catch(err) { console.error('Product gallery could not render:',err); }
+    try { renderBanners(); } catch(err) { console.error('Homepage banner could not render:',err); }
+    try { renderSeasonal(); } catch(err) { console.error('Seasonal section could not render:',err); }
+    cakeDraw();
+    resetSlideTimer();
+    loadRemoteContent();
   }
   document.addEventListener('DOMContentLoaded',init);
 })();
