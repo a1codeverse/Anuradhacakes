@@ -249,7 +249,7 @@
     const scale={'0.5 kg':.82,'1 kg':.94,'1.5 kg':1,'2 kg':1.04,'3 kg':1.10,'4 kg+':1.16}[size]||1;
     const radii=tiers===3?[170,126,91]:tiers===2?[190,137]:[205];
     const heights=tiers===3?[145,105,78]:tiers===2?[175,112]:[220];
-    const positions=tiers===3?[365,274,207]:tiers===2?[337,245]:[290];
+    const positions=tiers===3?[390,290,210]:tiers===2?[365,270]:[320];
     const boardR=225*scale;
     const fillingColours={
       'Chocolate ganache':'#4a241d','Vanilla cream':'#fff0d7','Strawberry cream':'#efb5c2',
@@ -346,12 +346,14 @@
       }
       ctx.restore();
 
-      // Top face and a soft piped rim.
-      const top=ctx.createRadialGradient(cx-rx*.26,topY-ry*.30,8,cx,topY,rx*1.2);
-      top.addColorStop(0,highlight);top.addColorStop(.64,icingColour);top.addColorStop(1,sideColour);
-      ellipse(cx,topY,rx,ry,top);
-      ctx.beginPath();ctx.ellipse(cx,topY,rx*.965,ry*.90,0,Math.PI,Math.PI*2);
-      ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;ctx.stroke();
+      // Keep the round top elliptical; shaped cakes get their own silhouette below.
+      if(selectedShape==='round'){
+        const top=ctx.createRadialGradient(cx-rx*.26,topY-ry*.30,8,cx,topY,rx*1.2);
+        top.addColorStop(0,highlight);top.addColorStop(.64,icingColour);top.addColorStop(1,sideColour);
+        ellipse(cx,topY,rx,ry,top);
+        ctx.beginPath();ctx.ellipse(cx,topY,rx*.965,ry*.90,0,Math.PI,Math.PI*2);
+        ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=3;ctx.stroke();
+      }
       ctx.beginPath();ctx.ellipse(cx,bottom,rx,ry,0,0,Math.PI);
       ctx.strokeStyle='rgba(70,31,38,.16)';ctx.lineWidth=2;ctx.stroke();
 
@@ -696,6 +698,26 @@
   }
 
   function shade(hex,percent){const n=parseInt(hex.replace('#',''),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;const t=percent<0?0:255,p=Math.abs(percent)/100;r=Math.round((t-r)*p+r);g=Math.round((t-g)*p+g);b=Math.round((t-b)*p+b);return `rgb(${r},${g},${b})`;}
+  function resetCakeDesign() {
+    $('#cakeFlavour').value='Chocolate';
+    $('#cakeSize').value='1 kg';
+    $('#cakeShape').value='Round';
+    $('#cakeTiers').value='Single tier';
+    $('#cakeFilling').value='Chocolate ganache';
+    $('#cakeFinish').value='Buttercream';
+    $('#cakeOccasion').value='Birthday';
+    $('#cakeTopper').value='None';
+    $('#cakeMessage').value='Happy Birthday!';
+    selectedColour=null;
+    const picker=$('#cakeCustomColour');if(picker)picker.value='#684333';
+    $('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
+    $('#cakeDecorations [data-decoration]').forEach(btn=>{
+      btn.classList.toggle('is-selected',btn.dataset.decoration==='pearls');
+      btn.setAttribute('aria-pressed',String(btn.classList.contains('is-selected')));
+    });
+    cakeDraw();
+  }
+
   function selectedCakeDecorations() {
     return $$('#cakeDecorations [data-decoration].is-selected').map(el=>el.dataset.decoration);
   }
@@ -818,10 +840,15 @@
       $('#colourSwatches .swatch').forEach(x=>x.classList.toggle('active',x.dataset.colour===selectedColour));
       cakeDraw();
     });
-    $('#cakeDecorations [data-decoration]').forEach(btn=>btn.addEventListener('click',()=>{
-      btn.classList.toggle('is-selected');
-      cakeDraw();
-    }));
+    $('#cakeDecorations [data-decoration]').forEach(btn=>{
+      btn.setAttribute('aria-pressed',String(btn.classList.contains('is-selected')));
+      btn.addEventListener('click',()=>{
+        btn.classList.toggle('is-selected');
+        btn.setAttribute('aria-pressed',String(btn.classList.contains('is-selected')));
+        cakeDraw();
+      });
+    });
+    $('#resetCake').addEventListener('click',resetCakeDesign);
     $('#cakeFlavour').addEventListener('change',()=>{
       selectedColour=null;$('#colourSwatches .swatch').forEach(x=>x.classList.remove('active'));
       const picker=$('#cakeCustomColour');if(picker)picker.value=getFlavourPalette($('#cakeFlavour').value).buttercream;
