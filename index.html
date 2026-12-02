@@ -9,9 +9,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261202q">
+  <link rel="stylesheet" href="styles.css?v=20261202r">
   <script src="supabase-config.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="theme-art.js?v=20261202q"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script><script src="theme-art.js?v=20261202r"></script>
 </head>
 <body>
   <div class="announcement" id="announcementBar"><span>♡</span> <span id="announcementText">Little moments deserve something sweet · Made with love, baked fresh</span></div>
@@ -77,7 +77,7 @@
           <div class="form-step"><span class="step-number">03</span><div class="step-content"><h3>Where should we send the sweetness?</h3><div class="field-grid"><label>Your name<input id="customerName" placeholder="Your name" autocomplete="name"></label><label>Phone number<input id="customerPhone" type="tel" placeholder="10-digit mobile number" inputmode="numeric"></label><label>Preferred branch<select id="cakeBranch"><option>Jabalpur</option><option>Indore</option></select></label><label>When do you need it?<input id="cakeDate" type="date"></label></div><label class="message-label">Any extra details? <textarea id="cakeNotes" rows="2" placeholder="Theme reference, allergies, delivery area, or anything else..."></textarea></label></div></div>
           <div class="customizer-actions"><button class="button button-dark" id="sendCustomOrder">Send design on WhatsApp <span>↗</span></button><button class="button button-light" id="downloadCake">Download preview ↓</button></div><p class="micro-note">This is a design preview, not a final product or price quote. Our team will confirm availability, details and pricing with you. To share the picture, attach the downloaded preview in WhatsApp.</p>
         </div>
-        <div class="preview-panel"><div class="preview-top"><span>YOUR LIVE PREVIEW</span><span class="preview-live"><i></i> LIVE</span></div><div class="cake-stage"><div class="preview-sparkle sparkle-one">✦</div><div class="preview-sparkle sparkle-two">✧</div><canvas id="cakeCanvas" width="700" height="620" aria-label="Live illustration of your customised cake"></canvas></div><div class="preview-caption"><div><p id="previewFlavour">Chocolate · 1 kg</p><strong id="previewOccasion">A birthday made special</strong></div><span class="preview-heart">♡</span></div></div>
+        <div class="preview-panel"><div class="preview-top"><span>YOUR LIVE PREVIEW</span><span class="preview-live"><i></i> LIVE</span></div><div class="cake-stage"><div class="preview-sparkle sparkle-one">✦</div><div class="preview-sparkle sparkle-two">✧</div><canvas id="cakeCanvas3d" aria-label="Live 3D preview of your customised cake" style="display:none"></canvas><canvas id="cakeCanvas" width="700" height="620" aria-label="Fallback cake illustration"></canvas></div><div class="preview-caption"><div><p id="previewFlavour">Chocolate · 1 kg</p><strong id="previewOccasion">A birthday made special</strong></div><span class="preview-heart">♡</span></div></div>
       </div>
     </section>
 
@@ -118,6 +118,6 @@
 
   <footer class="site-footer"><div class="footer-main"><a class="footer-brand" href="#home"><img src="assets/logo.webp" alt="Anuradha's Cakes"><span><strong>Anuradha's Cakes</strong><small id="footerTagline">A celebration of flavours</small></span></a><div class="footer-links"><div><span>EXPLORE</span><a href="#cakes">Cakes</a><a href="#desserts">Desserts & more</a><a href="#seasonal">Seasonal collection</a></div><div><span>LET'S CONNECT</span><a href="#customize">Custom cake enquiry</a><a href="#journal">Our journal</a><a href="#locations">Our branches</a></div><div><span>FOR THE OWNER</span><a href="admin.html">Owner panel ↗</a><small>Private access only</small></div></div></div><div class="footer-bottom"><span>© <span id="year"></span> Anuradha's Cakes. Made with love.</span><span>INDORE · JABALPUR · MADE FOR YOUR MOMENTS</span><a href="#home">Back to top ↑</a></div></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=20261202q"></script>
+  <script src="app.js?v=20261202r"></script>
 </body>
 </html>
