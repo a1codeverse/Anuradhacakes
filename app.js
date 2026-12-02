@@ -722,12 +722,11 @@
   }
 
   function cakeDraw() {
-    if (initCake3D()) {
-      try { if (renderCake3D()) return; } catch(err) { console.warn('3D preview render failed; using 2D fallback.',err); }
-    }
+    // Reliable preview for every device: do not rely on WebGL initialisation.
     const webglCanvas=$('#cakeCanvas3d');
     if(webglCanvas) webglCanvas.style.display='none';
-    $('#cakeCanvas').style.display='block';
+    const canvas=$('#cakeCanvas');
+    if(canvas) canvas.style.display='block';
     cakeDraw2D();
   }
 
